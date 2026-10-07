@@ -2,6 +2,7 @@ import 'dotenv/config'
 import { chromium } from 'playwright-extra'
 import type { Page, BrowserContext } from 'playwright'
 import StealthPlugin from 'puppeteer-extra-plugin-stealth'
+import { collectPassRaw, normalizePass, type PassFields, type PassRaw } from './pass'
 
 chromium.use(StealthPlugin())
 
@@ -26,12 +27,15 @@ export interface Reservation {
   end_time: string
   status: string
   raw_data: any
+  pass?: PassFields
 }
 
 export interface ScrapeResult {
   shop_name: string
   reservations: Reservation[]
 }
+
+let passLayoutMismatch = 0
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -104,6 +108,7 @@ export async function scrapeReservations(
     await ensureLoggedIn(page, loginId, password, hpbSalonId)
 
     const allReservations: Reservation[] = []
+    passLayoutMismatch = 0
     let shopName = ''
     const today = new Date()
 
@@ -127,6 +132,9 @@ export async function scrapeReservations(
     }
 
     console.log(`[${hpbSalonId}] Total ${allReservations.length} reservation(s)`)
+    const passParsed = allReservations.filter((r) => r.pass).length
+    const passCheckedOut = allReservations.filter((r) => r.pass?.checkout_status === 'checked_out').length
+    console.log(`[PASS] parsed=${passParsed} checked_out=${passCheckedOut} layout_mismatch=${passLayoutMismatch}`)
     return { shop_name: shopName || '不明', reservations: allReservations }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
@@ -207,6 +215,18 @@ async function extractReservations(page: Page, hpbSalonId: string): Promise<Rese
         return match ? match[1].trim() : ''
       }) as string
       if (menuName) r.menu_name = menuName
+      try {
+        const raw = await (page.evaluate as any)(collectPassRaw) as PassRaw
+        const pass = normalizePass(raw)
+        if (pass) {
+          r.pass = pass
+        } else {
+          passLayoutMismatch++
+          console.log(`[PASS] layout mismatch reserveId=${r.hpb_reservation_id}`)
+        }
+      } catch (err) {
+        console.warn(`[PASS] read failed reserveId=${r.hpb_reservation_id}:`, (err as Error).message)
+      }
     } catch (err) {
       console.warn(`[${hpbSalonId}] menu fetch failed for ${r.hpb_reservation_id}:`, (err as Error).message)
     }

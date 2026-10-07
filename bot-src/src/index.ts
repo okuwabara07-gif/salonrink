@@ -5,6 +5,7 @@ import { decrypt } from './crypto'
 import {
   getAllSalonCredentials,
   upsertReservations,
+  runPassAfterSync,
   updateSyncStatus,
   incrementFailureCount,
   resetFailureCount,
@@ -160,6 +161,7 @@ async function main() {
         await updateSyncStatus(salonId, 'healthy')
         await resetFailureCount(salonId)
         console.log('✓ Sync status updated')
+        await runPassAfterSync(salonId)
 
       } catch (err) {
         const errorMsg = err instanceof Error ? err.message : String(err)

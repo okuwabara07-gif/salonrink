@@ -4,6 +4,7 @@ import { decrypt } from './crypto'
 import {
   getAllSalonCredentials,
   upsertReservations,
+  runPassAfterSync,
   updateSyncStatus,
   getSyncStatus,
 } from './supabase'
@@ -79,6 +80,7 @@ app.post('/sync', validateApiKey, async (req: Request, res: Response) => {
       console.log('✅ Updating sync status to healthy...')
       await updateSyncStatus(salon_id, 'healthy')
       console.log('✓ Sync status updated')
+      await runPassAfterSync(salon_id)
 
       res.json({
         success: true,
