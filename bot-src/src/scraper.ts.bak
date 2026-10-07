@@ -1,0 +1,220 @@
+import 'dotenv/config'
+import { chromium } from 'playwright-extra'
+import type { Page, Browser } from 'playwright'
+import StealthPlugin from 'puppeteer-extra-plugin-stealth'
+import fs from 'fs'
+import path from 'path'
+
+chromium.use(StealthPlugin())
+
+const COOKIES_PATH = '/root/salonrink-sync-bot/cookies/salon_board.json'
+const DASHBOARD_URL_BASE = 'https://salonboard.com/CLP/bt/schedule/salonSchedule/'
+const DAYS_AHEAD = 21  // 今日+20日先(3週間分)
+
+function formatDateYYYYMMDD(d: Date): string {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}${m}${day}`
+}
+
+export interface Reservation {
+  hpb_reservation_id: string
+  customer_name: string
+  menu_name: string
+  start_time: string
+  end_time: string
+  status: string
+  raw_data: any
+}
+
+export interface ScrapeResult {
+  shop_name: string
+  reservations: Reservation[]
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function loadCookies(): any[] {
+  if (!fs.existsSync(COOKIES_PATH)) {
+    throw new Error(`Cookie file not found: ${COOKIES_PATH}. Please obtain fresh cookies from SALON BOARD.`)
+  }
+  const raw = fs.readFileSync(COOKIES_PATH, 'utf-8')
+  const cookies = JSON.parse(raw)
+  if (!Array.isArray(cookies) || cookies.length === 0) {
+    throw new Error('Cookie file is empty or invalid')
+  }
+  return cookies
+}
+
+export async function scrapeReservations(hpbSalonId: string): Promise<ScrapeResult> {
+  console.log(`[${hpbSalonId}] Starting scrape with cookie auth...`)
+  
+  const cookies = loadCookies()
+  console.log(`[${hpbSalonId}] Loaded ${cookies.length} cookies`)
+
+  let browser: Browser | null = null
+
+  try {
+    browser = await chromium.launch({ headless: true })
+    const context = await browser.newContext({
+      userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+      viewport: { width: 1280, height: 800 },
+    })
+
+    console.log(`[${hpbSalonId}] Setting cookies...`)
+    await context.addCookies(cookies)
+
+    const page = await context.newPage()
+
+    // 複数日分ループ取得
+    const allReservations: Reservation[] = []
+    let shopName = ''
+    const today = new Date()
+
+    for (let dayOffset = 0; dayOffset < DAYS_AHEAD; dayOffset++) {
+      const targetDate = new Date(today)
+      targetDate.setDate(today.getDate() + dayOffset)
+      const dateStr = formatDateYYYYMMDD(targetDate)
+      const dashboardUrl = `${DASHBOARD_URL_BASE}?date=${dateStr}`
+
+      console.log(`[${hpbSalonId}] [Day ${dayOffset + 1}/${DAYS_AHEAD}] Navigating to ${dateStr}...`)
+      await page.goto(dashboardUrl, { waitUntil: 'domcontentloaded', timeout: 60000 })
+      await sleep(2000)
+
+      const currentUrl = page.url()
+      const title = await page.title()
+
+      // Cookie期限切れチェック(初回のみ)
+      if (dayOffset === 0) {
+        if (currentUrl.includes('/login') || title.includes('ログイン')) {
+          throw new Error('Cookie expired or invalid. Please refresh cookies from SALON BOARD.')
+        }
+        if (title.includes('エラー') || title.includes('Error')) {
+          throw new Error(`Unexpected error page: ${title}`)
+        }
+        shopName = await page.evaluate("(() => { const el = document.querySelector('li.shop_login_name'); return el ? (el.textContent || '').trim() : ''; })()") as string
+        console.log(`[${hpbSalonId}] Shop name: ${shopName}`)
+      }
+
+      const dayReservations = await extractReservations(page, hpbSalonId)
+      console.log(`[${hpbSalonId}] [Day ${dayOffset + 1}] ${dayReservations.length} reservation(s)`)
+      allReservations.push(...dayReservations)
+    }
+
+    const reservations = allReservations
+    console.log(`[${hpbSalonId}] Total ${reservations.length} reservation(s) across ${DAYS_AHEAD} days`)
+
+    return {
+      shop_name: shopName || '不明',
+      reservations,
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    throw new Error(`Scraping failed for salon ${hpbSalonId}: ${message}`)
+  } finally {
+    if (browser) {
+      await browser.close()
+    }
+  }
+}
+
+async function extractReservations(page: Page, hpbSalonId: string): Promise<Reservation[]> {
+  console.log(`[${hpbSalonId}] Extracting reservations from schedule page...`)
+
+  await page.waitForSelector('div.panel_reserve, #scheduleItemArea', { timeout: 5000 }).catch(() => null)
+
+  const rawReservations: any[] = await (page.evaluate as any)(() => {
+    const doc: any = (globalThis as any).document
+    const items = Array.from(doc.querySelectorAll('div.panel_reserve'))
+    const getSpan = (parent: any, cls: string): string => {
+      const sp = parent.querySelector('span.' + cls)
+      return sp ? (sp.textContent || '').trim() : ''
+    }
+    return items.map((el: any) => {
+      const customerEl = el.querySelector('.reserveItemCustomer')
+      const customerName = customerEl ? (customerEl.textContent || '').replace(/\s*様\s*$/u, '').trim() : ''
+      const reservationId = getSpan(el, 'panel_reserve_id') || el.id.replace('reserve_item_', '')
+      const dateStr = getSpan(el, 'panel_reserve_date')    // YYYYMMDD
+      const startStr = getSpan(el, 'panel_reserve_start')  // HHMM
+      const staffId = getSpan(el, 'panel_reserve_stylistId')
+      const typeCode = getSpan(el, 'type_code')            // duration in minutes
+      const duration = typeCode ? parseInt(typeCode) : 0
+      return {
+        customerName,
+        reservationId,
+        dateStr,
+        startStr,
+        staffId,
+        duration,
+        rawText: (el.textContent || '').trim().slice(0, 500),
+      }
+    })
+  })
+
+  const reservations: Reservation[] = []
+  for (const r of rawReservations) {
+    if (!r.reservationId || !r.customerName) continue
+    let startTime = ''
+    let endTime = ''
+    if (r.dateStr && r.dateStr.length === 8 && r.startStr && r.startStr.length >= 3) {
+      const y = r.dateStr.slice(0, 4)
+      const mo = r.dateStr.slice(4, 6)
+      const d = r.dateStr.slice(6, 8)
+      const startPadded = r.startStr.padStart(4, '0')
+      const h = startPadded.slice(0, 2)
+      const mi = startPadded.slice(2, 4)
+      startTime = `${y}-${mo}-${d}T${h}:${mi}:00+09:00`
+      if (r.duration > 0) {
+        const startDate = new Date(startTime)
+        const endDate = new Date(startDate.getTime() + r.duration * 60000)
+        endTime = endDate.toISOString()
+      }
+    }
+    reservations.push({
+      hpb_reservation_id: r.reservationId,
+      customer_name: r.customerName.replace(/様$/, '').trim(),
+      menu_name: '',
+      start_time: startTime,
+      end_time: endTime,
+      status: 'confirmed',
+      raw_data: {
+        source: 'salon_board',
+        extracted_at: new Date().toISOString(),
+        staff_id: r.staffId,
+        duration_minutes: r.duration,
+      },
+    })
+  }
+
+  console.log(`[${hpbSalonId}] Extracted ${reservations.length} reservation(s), fetching menu names...`)
+
+  // 各予約のメニュー名を取得(逐次処理)
+  for (let i = 0; i < reservations.length; i++) {
+    const r = reservations[i]
+    if (!r.hpb_reservation_id) continue
+    try {
+      const detailUrl = `https://salonboard.com/CLP/bt/reserve/net/reserveDetail/?reserveId=${r.hpb_reservation_id}`
+      await page.goto(detailUrl, { waitUntil: 'domcontentloaded', timeout: 30000 })
+      await page.waitForTimeout(500)
+      const menuName: string = await (page.evaluate as any)(() => {
+        const text = ((globalThis as any).document.body.textContent || '').replace(/[ \t\r]+/g, ' ')
+        const match = text.match(/\s+メニュー\s+([^\n]+?)(?:\s+HOT\s+PEPPER\s+Beauty|\s+お客様情報|\s+予約者連絡先|\s{3,})/u)
+        return match ? match[1].trim() : ''
+      }) as string
+      if (menuName) {
+        r.menu_name = menuName
+        console.log(`[${hpbSalonId}] [${i + 1}/${reservations.length}] menu: ${menuName.slice(0, 50)}`)
+      } else {
+        console.log(`[${hpbSalonId}] [${i + 1}/${reservations.length}] menu not found for ${r.hpb_reservation_id}`)
+      }
+    } catch (err) {
+      console.warn(`[${hpbSalonId}] menu fetch failed for ${r.hpb_reservation_id}:`, (err as Error).message)
+    }
+  }
+
+  console.log(`[${hpbSalonId}] Done. ${reservations.length} reservation(s) ready`)
+  return reservations
+}
