@@ -38,6 +38,14 @@ const nextConfig: NextConfig = {
       { source: '/dashboard/sync-status', destination: '/dashboard/integrations/sync-status', permanent: true },
       { source: '/dashboard/plan', destination: '/dashboard/more/plan', permanent: true },
       { source: '/dashboard/settings', destination: '/dashboard/more/settings', permanent: true },
+      // 競合の実名を出した比較記事・座談会記事を削除（統合先へ）
+      { source: '/blog/salonrink-vs-lime', destination: '/blog/salon-booking-system-type-comparison', permanent: true },
+      { source: '/blog/salonrink-vs-repitte', destination: '/blog/salon-booking-system-type-comparison', permanent: true },
+      { source: '/blog/salonrink-vs-salobo', destination: '/blog/salon-booking-system-type-comparison', permanent: true },
+      { source: '/blog/salonrink-vs-repitte-individual-salon', destination: '/blog/salon-booking-system-type-comparison', permanent: true },
+      { source: '/blog/comparison-reservation-systems-2026', destination: '/blog/salon-booking-system-type-comparison', permanent: true },
+      { source: '/blog/hotpepper-vs-saas', destination: '/blog/booking-channel-strategy-portal-vs-own', permanent: true },
+      { source: '/blog/line-reservation-talk', destination: '/blog/line-yoyaku-salon', permanent: true },
       // 同テーマで量産された重複ブログ記事を1本に統合（旧URL → 統合先）
       { source: '/blog/ai-efficiency-salon-real-solutions', destination: '/blog/ai-efficiency-salon-realistic-practical', permanent: true },
       { source: '/blog/ai-efficiency-salon-reality', destination: '/blog/ai-efficiency-salon-realistic-practical', permanent: true },

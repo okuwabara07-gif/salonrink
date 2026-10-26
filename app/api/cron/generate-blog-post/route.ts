@@ -34,10 +34,6 @@ interface CronResponse {
 
 const ARTICLE_TITLES: ArticleTitle[] = [
   // クラスタ1: 競合比較(5本)
-  { id: 'salonrink-vs-repitte', title: 'SalonRink vs Repitte: AI機能を徹底比較', cluster: '競合比較' },
-  { id: 'salonrink-vs-salobo', title: 'SalonRink vs サロボ: 月額料金の違い', cluster: '競合比較' },
-  { id: 'hotpepper-vs-saas', title: 'HotPepper Beauty とサロン向けSaaSの違い', cluster: '競合比較' },
-  { id: 'salonrink-vs-lime', title: 'LiME と SalonRink: どっちが使いやすい?', cluster: '競合比較' },
   { id: 'free-vs-paid-karte', title: '無料カルテツール5選 vs 有料SaaS、本当のコスパは?', cluster: '競合比較' },
 
   // クラスタ2: ノウハウ系(5本)
