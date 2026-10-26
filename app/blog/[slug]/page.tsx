@@ -32,6 +32,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `${post.title} | SalonRink`,
     description: post.description,
     alternates: { canonical: `https://salonrink.com/blog/${slug}` },
+    openGraph: {
+      title: post.title,
+      description: post.description,
+      type: 'article',
+      url: `https://salonrink.com/blog/${slug}`,
+      siteName: 'SalonRink',
+      locale: 'ja_JP',
+    },
+    twitter: { card: 'summary_large_image', title: post.title, description: post.description },
   };
 }
 
