@@ -2,179 +2,239 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>AOKAE Ops</title><style>
-body{font-family:-apple-system,'Hiragino Sans',sans-serif;background:#F6F1E8;color:#2B2724;margin:0 auto;padding:16px 14px 60px;max-width:640px}
-h1{font-size:18px;margin:4px 0 2px}.sub{font-size:12px;color:#8a8175;margin-bottom:14px}
-h2{font-size:14px;margin:22px 0 8px;border-bottom:1px solid #e3dacb;padding-bottom:6px}.cnt{color:#B08654;font-size:12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.c{background:#fff;border-radius:14px;padding:12px;border:1px solid rgba(227,218,203,.6)}
-.n{font-size:20px;font-weight:800;color:#B08654}.l{font-size:11px;color:#6b6357;margin-top:2px}.s{color:#a89e8f;margin-left:6px}
-table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:12px}
-td{padding:8px 10px;border-bottom:1px solid #f0e9dc}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}.ok{background:#4caf7d}.ng{background:#d9534f}
-.chip{display:inline-block;background:#fff;border:1px solid #e3dacb;border-radius:999px;padding:4px 10px;font-size:11px;margin:3px 4px 0 0}
-.chip b{color:#B08654}
-.fun{background:#fff;border-radius:14px;padding:10px 12px;font-size:12px;line-height:2}
-.fun b{color:#B08654}
-.note{background:#fff;border-radius:12px;margin:6px 0;border:1px solid rgba(227,218,203,.6)}
-.note summary{padding:10px 12px;font-size:13px;cursor:pointer;list-style:none}
-.note summary b{color:#B08654;margin-right:6px}.m{display:block;font-size:10.5px;color:#a89e8f;margin-top:2px}
-.note pre{margin:0;padding:0 12px 12px;font-size:11.5px;line-height:1.8;white-space:pre-wrap;color:#4a443c;font-family:inherit}
-.p1 summary b{color:#c0392b}#err{color:#c0392b;font-size:13px}
+*{box-sizing:border-box}
+body{font-family:-apple-system,'Hiragino Sans','Noto Sans JP',system-ui,sans-serif;background:#F3F5FA;color:#2A3350;margin:0;font-size:14px;line-height:1.5}
+button{font-family:inherit}
+.top{background:#E1E6F2}
+.in{max-width:1240px;margin:0 auto;padding:0 32px}
+.hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding-top:20px}
+h1{margin:0;font-size:22px;font-weight:700}.sub{font-size:12px;color:#4A557A}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:16px}
+.tab{border:0;background:transparent;color:#4A557A;font-size:14px;font-weight:500;padding:10px 18px;border-radius:10px 10px 0 0;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px}
+.tab.on{background:#F3F5FA;color:#2A3350;font-weight:700}
+.bd{border-radius:10px;padding:0 7px;font-size:12px;font-weight:700}
+.red{background:#FBE9E7;color:#7A1F18}.amber{background:#F7E7C2;color:#6B4A00}.green{background:#E2F2E9;color:#17603C}.grey{background:#E6EAF2;color:#2A3350}
+.bd.red{background:#F3C9C5}
+main{padding-top:28px;padding-bottom:48px;display:flex;flex-direction:column;gap:28px}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}
+.card{background:#fff;border-radius:14px;padding:20px 22px}
+h2{margin:0 0 12px;font-size:13px;font-weight:700;letter-spacing:.08em;color:#4A557A}
+h3{margin:0 0 10px;font-size:16px;font-weight:700}
+.hero{flex:999 1 560px;min-width:0;border-radius:16px;padding:26px 30px;display:flex;flex-direction:column;gap:14px}
+.hero .k{font-size:13px;font-weight:700;letter-spacing:.08em}.hero .t{font-size:28px;font-weight:700;line-height:1.3}
+.big{background:#fff;border-radius:12px;padding:12px 18px;flex:1 1 200px}
+.big b{display:block;font-size:44px;line-height:1.1}.big span{font-size:13px;font-weight:700}.big small{display:block;font-size:12px;color:#8A4B45}
+.go{align-self:flex-start;background:#fff;color:#A8453D;border:0;border-radius:10px;padding:12px 22px;font-size:15px;font-weight:700;cursor:pointer}
+.next{flex:1 1 360px;min-width:0}
+.nx{display:flex;gap:14px;align-items:flex-start;margin-top:14px}
+.nx i{flex:0 0 36px;height:36px;border-radius:18px;font-style:normal;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.nx b{display:block;font-size:16px}.nx span{font-size:13px;color:#4A557A}
+.tiles{display:flex;flex-wrap:wrap;gap:14px}
+.tile{flex:1 1 200px;min-width:0;background:#fff;border:0;border-radius:14px;overflow:hidden;text-align:left;color:#2A3350;padding:0;cursor:pointer;display:flex;flex-direction:column}
+.tile .st{padding:10px 16px;font-size:18px;font-weight:700}
+.tile .bx{padding:14px 16px 16px}.tile .nm{font-size:15px;font-weight:700}.tile .nu{font-size:32px;font-weight:700;line-height:1.2}.tile .lb{font-size:12px;color:#4A557A}
+.strip{border-radius:14px;padding:16px 22px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.strip b{font-size:28px}.strip span{font-size:15px;font-weight:700}
+.props{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
+.prop{flex:1 1 300px;min-width:0;background:#fff;border:1px solid #D5DBEA;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.prop .k{font-size:12px;font-weight:700;color:#4A5E9A;letter-spacing:.06em}.prop .t{font-size:15px;font-weight:700}
+.prop .d{font-size:13px;color:#2A3350;background:#F3F5FA;border-radius:8px;padding:8px 10px;white-space:pre-wrap}
+.btns{display:flex;gap:10px;margin-top:auto;padding-top:6px}
+.ok,.ng{flex:1 1 0;min-height:44px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+.ok{border:0;background:#4A5E9A;color:#fff}.ng{border:1px solid #C3CAD9;background:#fff;color:#4A557A}
+.wait{border-radius:10px;padding:10px 12px;font-size:13px;font-weight:700;margin-top:auto}
+.al{border-radius:12px;padding:12px 16px;margin-bottom:8px}.al .lv{font-size:11px;font-weight:700;letter-spacing:.06em}.al .t{font-size:15px;font-weight:700;color:#2A3350}.al .m{font-size:12px;color:#4A557A}
+.kpis{display:flex;flex-wrap:wrap;gap:14px}
+.kpi{flex:1 1 180px;background:#fff;border-radius:14px;padding:16px 18px}.kpi b{display:block;font-size:34px;line-height:1.2}.kpi span{font-size:13px;color:#4A557A}.kpi em{font-style:normal;color:#A8453D;font-weight:700}
+.cols{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}.cl{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px}.cr{flex:1 1 380px;min-width:0}
+.fr{display:flex;align-items:center;gap:12px;margin-top:10px}.fr .l{flex:0 0 84px;font-size:13px}.fr .tr{flex:1 1 auto;height:22px;background:#E8ECF5;border-radius:6px}.fr .br{height:22px;background:#7C98DB;border-radius:6px}.fr .v{flex:0 0 36px;font-size:15px;font-weight:700;text-align:right}
+.stack{display:flex;height:26px;border-radius:6px;overflow:hidden}.lg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-top:10px}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+details.nt{border-top:1px solid #E8ECF5;padding:10px 0}details.nt:first-of-type{border-top:0}
+details.nt summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:flex-start}
+.p{flex:0 0 34px;padding:2px 0;border-radius:6px;font-size:12px;font-weight:700;text-align:center;background:#E8ECF5;color:#2A3350}.p.p1{background:#D5DBEA}
+.nt .tt{font-size:14px;font-weight:700;display:block}.nt .mm{font-size:12px;color:#4A557A}.nt .old{color:#A8453D;font-weight:700}
+.nt pre{margin:8px 0 0 44px;font-size:12px;line-height:1.8;white-space:pre-wrap;color:#4A557A;font-family:inherit}
+details.more>summary{cursor:pointer;font-size:13px;color:#4A5E9A;font-weight:700;padding:10px 0;min-height:44px}
+table{width:100%;border-collapse:collapse;font-size:12px}td{padding:6px 4px;border-bottom:1px solid #F0F2F5}
+.dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:8px}
+.muted{font-size:13px;color:#4A557A}.dash{border:1px dashed #B8BEC9;background:#fff;border-radius:12px;padding:14px;font-size:13px;color:#4A557A}
+#err{color:#A8453D;font-size:13px;padding:12px 0}
+@media(max-width:640px){.in{padding:0 16px}.hero .t{font-size:22px}}
 </style></head><body>
-<h1>AOKAE Ops Dashboard</h1><div class="sub" id="sub">読み込み中…</div>
-<div id="app"></div><div id="err"></div>
+<div class="top"><div class="in"><div class="hd"><h1>AOKAE Ops</h1><div class="sub" id="sub">読み込み中…</div></div><nav class="tabs" id="tabs" aria-label="事業の切り替え"></nav></div></div>
+<div class="in"><div id="err"></div><main id="app"></main></div>
 <script>
-const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-const k=new URLSearchParams(location.search).get('k')||'';
-const API='https://fmpmgilgvvfezursmyic.supabase.co/functions/v1/vault-dashboard?k='+encodeURIComponent(k);
-const LBL={doing:'🔥 進行中',considering:'🤔 検討中',idea:'💡 アイデア',hold:'⏸ 保留',done:'✅ 完了(直近の改善)'};
-const KJP={hair_quality:'髪質',scalp:'頭皮',beauty_dna:'DNA',gray_check:'白髪',personal_color:'カラー',nail:'ネイル',photo:'写真'};
-const FJP=[['register_start','登録開始'],['register_done','登録完了'],['diag_start','診断開始'],['diag_done','診断完了'],['fortune_view','占い閲覧'],['fortune_paywall_view','占い壁'],['fortune_paywall_tap','壁タップ'],['checkout_open','決済へ'],['deep_advice_tap','深掘り'],['karte_send','カルテ送信'],['store_view','ストア']];
-const card=(l,v,s)=>v===undefined?'':`<div class="c"><div class="n">${v}</div><div class="l">${l}${s?`<span class="s">${s}</span>`:''}</div></div>`;
-async function load(){
- try{
-  const r=await fetch(API);
-  if(r.status===403){document.getElementById('sub').textContent='';document.getElementById('err').textContent='アクセスキーが無効です。URL末尾の ?k= を確認してください。';return;}
-  const d=await r.json();const st=d.stats||{},notes=d.notes||[],cron=d.cron||[],dk=d.diag_kinds||{},fn=d.funnel||{},sp=d.stripe;
-  const now=new Date();document.getElementById('sub').textContent=`更新 ${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')} · 5分ごと自動更新`;
-  let h=`<h2>📊 実数サマリ</h2><div class="grid">`
-   +card('プロフィール登録',st.profiles)
-   +card('診断 累計',st.diag,`24h: ${st.diag_24h??0}`)
-   +(sp?card('売上 直近30日',`¥${(sp.rev_30d??0).toLocaleString()}`,`${sp.charges_30d??0}件`):'')
-   +card('イベント 累計',st.events,`24h: ${st.events_24h??0}`)
-   +card('占い有効 / 会員',(st.fortune_active!==undefined)?`${st.fortune_active} / ${st.premium??0}`:undefined)
-   +card('AI相談 / 残クレジット',(st.deep_advices!==undefined)?`${st.deep_advices} / ${st.credits_sum??0}`:undefined)
-   +card('HPB予約 累計',st.hpb_total)
-   +card('BASE商品(公開)',st.base_items)
-   +`</div>`;
-  if(st.kirei_articles!==undefined||st.aokae_articles!==undefined){
-   h+=`<h2>📝 記事工場</h2><table>`
-    +`<tr><td>キレイ鶴見ブログ</td><td>${st.kirei_articles??0} 本</td><td>最新 ${esc(st.kirei_latest||'-')}</td></tr>`
-    +`<tr><td>aokae.net</td><td>${st.aokae_articles??0} 本</td><td>最新 ${esc(st.aokae_latest||'-')}</td></tr>`
-    +`</table>`;}
-  const dkKeys=Object.keys(dk);
-  if(dkKeys.length){h+=`<h2>🔬 診断内訳</h2><div>`+dkKeys.map(x=>`<span class="chip">${esc(KJP[x]||x)} <b>${dk[x]}</b></span>`).join('')+`</div>`;}
-  const fnRows=FJP.filter(([key])=>fn[key]!==undefined);
-  h+=`<h2>🛒 ファネル(累計)</h2><div class="fun">`+(fnRows.length?fnRows.map(([key,jp])=>`${jp} <b>${fn[key]}</b>`).join(' → '):'まだイベントなし(発信前)')+`</div>`;
-  h+=`<h2>🚦 稼働状況(cron 最新実行)</h2><table>`+(cron.map(c=>`<tr><td><span class="dot ${c.status==='succeeded'?'ok':'ng'}"></span>${esc(c.job)}</td><td>${esc(c.t)}</td><td>${c.status==='succeeded'?'OK':esc(c.status)}</td></tr>`).join('')||'<tr><td>(なし)</td></tr>')+`</table>`;
-  const g={};for(const n of notes)(g[n.status]=g[n.status]||[]).push(n);
-  for(const s of ['doing','considering','idea','hold','done']){
-   if(!g[s]||!g[s].length)continue;
-   h+=`<h2>${LBL[s]} <span class="cnt">${g[s].length}</span></h2>`;
-   for(const n of g[s].slice(0,s==='done'?20:40)){
-    h+=`<details class="note p${n.priority}"><summary><b>P${n.priority}</b> ${esc(n.title)}<span class="m">${esc(n.category||'')} · ${esc(n.updated)}</span></summary><pre>${esc(n.body||'')}</pre></details>`;
-   }
-  }
-  document.getElementById('app').innerHTML=h;
- }catch(e){document.getElementById('err').textContent='読み込みに失敗しました: '+e;}
+(function(){
+var SB='https://fmpmgilgvvfezursmyic.supabase.co/functions/v1/';
+var KEY=new URLSearchParams(location.search).get('k')||'';
+var Q='?k='+encodeURIComponent(KEY);
+var BIZ=[['salonrink','SalonRink'],['kirei','キレイ鶴見店'],['aokae','aokae.net'],['soccer','soccer-selection'],['ops','ops・その他']];
+var NAME={};BIZ.forEach(function(b){NAME[b[0]]=b[1];});
+var KJP={hair_quality:'髪質',scalp:'頭皮',beauty_dna:'DNA',gray_check:'白髪',personal_color:'カラー',nail:'ネイル',photo:'写真'};
+var FJP=[['register_start','登録開始'],['register_done','登録完了'],['diag_start','診断開始'],['diag_done','診断完了'],['fortune_view','占い閲覧'],['fortune_paywall_view','占い壁'],['fortune_paywall_tap','壁タップ'],['checkout_open','決済へ'],['deep_advice_tap','深掘り'],['karte_send','カルテ送信'],['store_view','ストア']];
+var LBL={considering:'検討中',idea:'アイデア',hold:'保留',done:'完了'};
+var PAL=['#4A5E9A','#7C98DB','#A9BCEB','#C9D5F3','#DDE5FB','#8A93AD','#B8BEC9'];
+var D1={},D2={},tab=(location.hash||'#all').slice(1);
+if(tab!=='all'&&!NAME[tab])tab='all';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function $(id){return document.getElementById(id);}
+function days(md){var m=/(\d{1,2})\/(\d{1,2})/.exec(md||'');if(!m)return null;var n=new Date(),d=new Date(n.getFullYear(),+m[1]-1,+m[2]);if(d>n)d=new Date(n.getFullYear()-1,+m[1]-1,+m[2]);return Math.floor((n-d)/864e5);}
+function bizOfNote(c){return(c==='salonrink'||c==='kirei'||c==='aokae'||c==='soccer')?c:'ops';}
+function bizOfAlert(m){m=String(m||'');if(/HPB|キレイ/.test(m))return'kirei';if(/aokae|BASE/.test(m))return'aokae';if(/soccer|サッカー/.test(m))return'soccer';if(/cron|トークン|token/i.test(m))return'ops';return'salonrink';}
+function bizOfProp(b){return NAME[b]?b:'ops';}
+
+function issues(){
+  var out=[],seen={},st=D1.stats||{};
+  (D2.alerts||[]).forEach(function(a){
+    var msg=String(a.message||''),core=msg.split('（最終')[0],key=core;
+    if(seen[key])return;seen[key]=1;
+    var last=/最終\s*([0-9\/]+\s*[0-9:]*)/.exec(msg),h=/(\d+)時間経過/.exec(msg);
+    var crit=String(a.severity)==='critical';
+    out.push({biz:bizOfAlert(msg),tone:crit?'red':'amber',level:crit?'CRITICAL':'注意',title:core,
+      num:h?Math.floor(+h[1]/24)+'日':'',meta:(last?'最終 '+last[1].trim():'検知 '+(a.since||''))+(h?' ・ '+Math.floor(+h[1]/24)+'日継続':'')});
+  });
+  [['kirei','kirei_latest','ブログ更新が止まっている'],['aokae','aokae_latest','記事更新が止まっている']].forEach(function(x){
+    var d=days(st[x[1]]);if(d!==null&&d>14)out.push({biz:x[0],tone:'amber',level:'注意',title:x[2],num:d+'日',meta:'最新 '+st[x[1]]+' ・ '+d+'日経過'});
+  });
+  (D1.cron||[]).forEach(function(c){if(c.status!=='succeeded')out.push({biz:'ops',tone:'red',level:'CRITICAL',title:'cron失敗：'+c.job,num:'',meta:(c.t||'')+' ・ '+c.status});});
+  out.sort(function(a,b){return(a.tone==='red'?0:1)-(b.tone==='red'?0:1);});
+  return out;
 }
-load();setInterval(load,300000);
-</script>
+function statusOf(b,iss){
+  var mine=iss.filter(function(i){return i.biz===b;});
+  if(mine.some(function(i){return i.tone==='red';}))return['red','要対応'];
+  if(mine.length)return['amber','注意'];
+  if(b==='soccer')return['grey','数字未接続'];
+  return['green','正常'];
+}
+function notesOf(b){return(D1.notes||[]).filter(function(n){return b==='all'||bizOfNote(n.category)===b;});}
+function keyNum(b){
+  var st=D1.stats||{},cr=D1.cron||[];
+  if(b==='salonrink')return[st.diag==null?'-':st.diag,'診断 累計（24h: '+(st.diag_24h||0)+'）'];
+  if(b==='kirei')return[st.hpb_total==null?'-':st.hpb_total,'HPB予約 累計'];
+  if(b==='aokae')return[(st.aokae_articles==null?'-':st.aokae_articles)+'本','記事（最新 '+(st.aokae_latest||'-')+'）'];
+  if(b==='soccer'){var p1=notesOf('soccer').filter(function(n){return n.status==='doing'&&n.priority===1;}).length;return['P1 '+p1+'件','進行中の最優先'];}
+  var ok=cr.filter(function(c){return c.status==='succeeded';}).length;return[ok+' / '+cr.length,'cron 正常'];
+}
 
-<section id="ops-console" style="max-width:900px;margin:24px auto;padding:0 16px;font-family:system-ui,-apple-system,sans-serif;">
-  <div id="ops-stats" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;"></div>
-  <div id="ops-alerts"></div>
-  <div id="ops-drafts"></div>
-</section>
+function propCard(p,pending){
+  var h='<div class="prop"><span class="k">提案 ・ '+esc(NAME[bizOfProp(p.biz)])+' ・ '+esc(p.code||'')+' ・ '+esc(pending?p.created:p.decided)+'</span><span class="t">'+esc(p.title)+'</span>';
+  if(p.detail)h+='<span class="d">'+esc(p.detail)+'</span>';
+  if(pending)h+='<div class="btns"><button type="button" class="ok" data-prop="'+esc(p.id)+'" data-act="approve">承認</button><button type="button" class="ng" data-prop="'+esc(p.id)+'" data-act="reject">否認</button></div>';
+  else h+='<div class="wait green">承認済み ・ 実行待ち</div>';
+  return h+'</div>';
+}
+function propsBlock(b){
+  var P=D2.proposals;if(!P)return'';
+  var pen=(P.pending||[]).filter(function(p){return b==='all'||bizOfProp(p.biz)===b;});
+  var app=(P.approved||[]).filter(function(p){return b==='all'||bizOfProp(p.biz)===b;});
+  if(b==='all'){pen=pen.slice(0,3);app=app.slice(0,3);}else{app=app.slice(0,3);}
+  var cnt=0,pc=P.pending_counts||{};Object.keys(pc).forEach(function(k){if(b==='all'||bizOfProp(k)===b)cnt+=pc[k];});
+  var h='<section><h2>追加・改善の提案（未決 '+cnt+'件'+(cnt>pen.length?' ・ 新しい順に'+pen.length+'件を表示':'')+'）</h2>';
+  h+=pen.length?'<div class="props">'+pen.map(function(p){return propCard(p,true);}).join('')+'</div>':'<p class="muted">未決の提案はありません。</p>';
+  if(app.length)h+='<h2 style="margin-top:20px">承認済み ・ 実行待ち</h2><div class="props">'+app.map(function(p){return propCard(p,false);}).join('')+'</div>';
+  return h+'</section>';
+}
+function alertsBlock(list){
+  return list.map(function(i){return'<div class="al '+i.tone+'"><div class="lv">'+esc(i.level)+'</div><div class="t">'+esc(i.title)+'</div><div class="m">'+esc(i.meta)+'</div></div>';}).join('');
+}
+function kpi(l,v,s,warn){return v===undefined||v===null?'':'<div class="kpi"><b>'+esc(v)+'</b><span>'+esc(l)+(s?' ・ '+(warn?'<em>'+esc(s)+'</em>':esc(s)):'')+'</span></div>';}
+function noteItem(n){
+  var d=days(n.updated),old=d!==null&&d>60&&n.status==='doing';
+  return'<details class="nt"><summary><span class="p'+(n.priority===1?' p1':'')+'">P'+esc(n.priority)+'</span><span><span class="tt">'+esc(n.title)+'</span><span class="mm">'+esc(n.category||'')+' ・ 更新 '+esc(n.updated)+(d!==null?' ・ <span class="'+(old?'old':'')+'">'+d+'日前</span>':'')+'</span></span></summary><pre>'+esc(n.body||'')+'</pre></details>';
+}
+function tasksBlock(b){
+  var ns=notesOf(b),doing=ns.filter(function(n){return n.status==='doing';});
+  var top=doing.filter(function(n){return n.priority<=2;}),rest=doing.filter(function(n){return n.priority>2;});
+  var h='<div class="card cr"><h3>進行中（P1・P2）</h3>'+(top.length?top.map(noteItem).join(''):'<p class="muted">P1・P2はありません。</p>');
+  if(rest.length)h+='<details class="more"><summary>進行中 P3以下（'+rest.length+'件）</summary>'+rest.map(noteItem).join('')+'</details>';
+  ['considering','idea','hold','done'].forEach(function(s){var g=ns.filter(function(n){return n.status===s;});if(g.length)h+='<details class="more"><summary>'+LBL[s]+'（'+g.length+'件）</summary>'+g.slice(0,40).map(noteItem).join('')+'</details>';});
+  return h+'</div>';
+}
+function funnelBlock(){
+  var fn=D1.funnel||{},rows=FJP.filter(function(x){return fn[x[0]]!==undefined;});
+  if(!rows.length)return'<div class="card"><h3>ファネル（累計）</h3><p class="muted">まだイベントがありません。</p></div>';
+  var max=Math.max.apply(null,rows.map(function(x){return+fn[x[0]]||0;}))||1;
+  return'<div class="card"><h3>ファネル（累計）</h3>'+rows.map(function(x){var v=+fn[x[0]]||0;return'<div class="fr"><span class="l">'+x[1]+'</span><div class="tr"><div class="br" style="width:'+Math.max(1,Math.round(v/max*100))+'%"></div></div><span class="v">'+v+'</span></div>';}).join('')+'</div>';
+}
+function kindsBlock(){
+  var dk=D1.diag_kinds||{},ks=Object.keys(dk).sort(function(a,b){return dk[b]-dk[a];});if(!ks.length)return'';
+  var tot=ks.reduce(function(s,k){return s+(+dk[k]||0);},0)||1;
+  return'<div class="card"><h3>診断内訳（累計'+tot+'）</h3><div class="stack" role="img" aria-label="診断内訳の割合">'+ks.map(function(k,i){return'<div style="width:'+(dk[k]/tot*100)+'%;background:'+PAL[i%PAL.length]+'"></div>';}).join('')+'</div><div class="lg">'+ks.map(function(k,i){return'<span><span class="sw" style="background:'+PAL[i%PAL.length]+'"></span>'+esc(KJP[k]||k)+' <b>'+esc(dk[k])+'</b></span>';}).join('')+'</div></div>';
+}
+function cronBlock(){
+  var cr=D1.cron||[],ng=cr.filter(function(c){return c.status!=='succeeded';}).length;
+  return'<div class="card"><details class="more"'+(ng?' open':'')+'><summary><span class="dot" style="background:'+(ng?'#A8453D':'#17603C')+'"></span>'+(ng?'cron '+ng+'本が失敗':'cron '+cr.length+'本すべてOK')+'（一覧を開く）</summary><table>'+cr.map(function(c){return'<tr><td>'+esc(c.job)+'</td><td>'+esc(c.t)+'</td><td>'+(c.status==='succeeded'?'OK':esc(c.status))+'</td></tr>';}).join('')+'</table></details></div>';
+}
+function snsBlock(){
+  var dr=D2.sns_drafts||[];
+  var h='<div class="card"><h3>SNS下書き（承認するとcronが投稿）</h3>';
+  if(!dr.length)return h+'<p class="muted">下書きはありません。</p></div>';
+  return h+'<div class="props">'+dr.map(function(x){return'<div class="prop"><span class="k">'+esc(x.platform)+' / '+esc(x.tenant)+' / '+esc(x.created)+'</span><span class="t">'+esc(x.title)+'</span><span class="d">'+esc(x.body)+'</span>'+(x.media_url?'<img src="'+esc(x.media_url)+'" alt="" style="max-width:200px;border-radius:6px">':'')+'<div class="btns"><button type="button" class="ok" data-sns="'+esc(x.id)+'" data-act="approve">承認</button><button type="button" class="ng" data-sns="'+esc(x.id)+'" data-act="reject">却下</button></div></div>';}).join('')+'</div></div>';
+}
 
-<script>
-(function () {
-  var FN = "https://fmpmgilgvvfezursmyic.supabase.co/functions/v1/ops-console";
-  var KEY = new URLSearchParams(location.search).get("k") || "";
-
-  var esc = function (s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  };
-
-  function card(inner, accent) {
-    return '<div style="border:1px solid #e5e0d8;border-left:4px solid ' + accent +
-      ';border-radius:8px;padding:12px 14px;margin-bottom:10px;background:#fff;">' + inner + "</div>";
+function viewAll(iss){
+  var h='',first=iss[0],rest=iss.slice(1,4);
+  h+='<div class="row">';
+  if(first){
+    var grp=iss.filter(function(i){return i.biz===first.biz&&i.tone===first.tone;}).slice(0,2);
+    h+='<section class="hero '+first.tone+'"><span class="k">1 ・ いま最初に見る ・ '+esc(NAME[first.biz])+'</span><span class="t">'+esc(first.title)+'</span><div class="row" style="gap:16px">'+grp.map(function(g){return'<div class="big">'+(g.num?'<b>'+esc(g.num)+'</b>':'')+'<span>'+esc(g.title)+'</span><small>'+esc(g.meta)+'</small></div>';}).join('')+'</div><button type="button" class="go" data-tab="'+first.biz+'">'+esc(NAME[first.biz])+'を開く</button></section>';
+    rest=iss.filter(function(i){return grp.indexOf(i)<0;}).slice(0,3);
+  }else{
+    h+='<section class="hero green"><span class="k">いまの状態</span><span class="t">対応が必要なものはありません</span></section>';
   }
-
-  function chip(label, value, danger) {
-    return '<div style="background:' + (danger ? "#fdecec" : "#f5f2ed") +
-      ';border-radius:8px;padding:8px 12px;font-size:13px;">' +
-      '<div style="color:#8a8177;font-size:11px;">' + esc(label) + "</div>" +
-      '<div style="font-weight:600;">' + esc(value) + "</div></div>";
-  }
-
-  function decide(type, id, action, btn) {
-    btn.disabled = true;
-    btn.textContent = "処理中…";
-    fetch(FN + "?k=" + encodeURIComponent(KEY), {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ type: type, id: id, action: action })
-    })
-      .then(function (r) { return r.json(); })
-      .then(function (r) {
-        if (r && r.ok) load();
-        else { btn.disabled = false; btn.textContent = "失敗"; }
-      })
-      .catch(function () { btn.disabled = false; btn.textContent = "失敗"; });
-  }
-
-  function render(d) {
-    var s = d.stats || {};
-    document.getElementById("ops-stats").innerHTML =
-      chip("SNS下書き", (s.sns_draft_count || 0) + "件") +
-      chip("承認待ち", (s.approval_count || 0) + "件") +
-      chip("アラート", (s.alert_count || 0) + "件", (s.alert_count || 0) > 0) +
-      chip("最終診断", s.last_diagnosis || "なし") +
-      chip("最終操作", s.last_event || "なし");
-
-    var a = d.alerts || [];
-    document.getElementById("ops-alerts").innerHTML =
-      "<h3>監視アラート</h3>" +
-      (a.length === 0 ? "<p>異常なし</p>" : a.map(function (x) {
-        return card(
-          '<div style="font-size:11px;font-weight:700;color:' +
-            (x.severity === "critical" ? "#c0392b" : "#b8860b") + ';">' +
-            esc(String(x.severity).toUpperCase()) + "</div>" +
-          "<div>" + esc(x.message) + "</div>" +
-          '<div style="font-size:11px;color:#8a8177;margin-top:4px;">検知 ' + esc(x.since) + "</div>",
-          x.severity === "critical" ? "#c0392b" : "#d4a017"
-        );
-      }).join(""));
-
-    var dr = d.sns_drafts || [];
-    document.getElementById("ops-drafts").innerHTML =
-      "<h3>SNS下書き（承認するとcronが投稿）</h3>" +
-      (dr.length === 0 ? "<p>下書きはありません</p>" : dr.map(function (x) {
-        return card(
-          '<div style="font-size:11px;color:#8a8177;">' +
-            esc(x.platform) + " / " + esc(x.tenant) + " / " + esc(x.created) + "</div>" +
-          '<div style="font-weight:600;margin:4px 0;">' + esc(x.title) + "</div>" +
-          '<div style="white-space:pre-wrap;font-size:14px;line-height:1.6;">' + esc(x.body) + "</div>" +
-          (x.media_url ? '<img src="' + esc(x.media_url) + '" style="max-width:200px;margin-top:8px;border-radius:6px;">' : "") +
-          '<div style="margin-top:10px;display:flex;gap:8px;">' +
-            '<button data-id="' + esc(x.id) + '" data-act="approve" class="ops-b" style="padding:8px 18px;border:0;border-radius:6px;background:#2f6f4f;color:#fff;cursor:pointer;">承認</button>' +
-            '<button data-id="' + esc(x.id) + '" data-act="reject" class="ops-b" style="padding:8px 18px;border:1px solid #ccc;border-radius:6px;background:#fff;cursor:pointer;">却下</button>' +
-          "</div>",
-          "#2f6f4f"
-        );
-      }).join(""));
-
-    Array.prototype.forEach.call(document.querySelectorAll(".ops-b"), function (b) {
-      b.addEventListener("click", function () {
-        decide("sns", b.getAttribute("data-id"), b.getAttribute("data-act"), b);
-      });
-    });
-  }
-
-  function load() {
-    fetch(FN + "?k=" + encodeURIComponent(KEY))
-      .then(function (r) { return r.json(); })
-      .then(render)
-      .catch(function () {
-        document.getElementById("ops-console").innerHTML = "<p>読み込みに失敗しました</p>";
-      });
-  }
-
-  load();
-  setInterval(load, 60000);
+  h+='<section class="card next"><h2>次に見る</h2>'+(rest.length?rest.map(function(r,i){return'<div class="nx"><i class="'+r.tone+'">'+(i+2)+'</i><div><b>'+esc(NAME[r.biz])+'</b><span>'+esc(r.title)+'（'+esc(r.meta)+'）</span></div></div>';}).join(''):'<p class="muted">ほかに気になる点はありません。</p>')+'</section></div>';
+  h+=propsBlock('all');
+  h+='<section><h2>事業の状態</h2><div class="tiles">'+BIZ.map(function(b){var s=statusOf(b[0],iss),k=keyNum(b[0]);return'<button type="button" class="tile" data-tab="'+b[0]+'"><span class="st '+s[0]+'">'+s[1]+'</span><span class="bx"><span class="nm">'+esc(b[1])+'</span><br><span class="nu">'+esc(k[0])+'</span><br><span class="lb">'+esc(k[1])+'</span></span></button>';}).join('')+'</div></section>';
+  var p1=(D1.notes||[]).filter(function(n){return n.status==='doing'&&n.priority===1;}),stale=p1.filter(function(n){var d=days(n.updated);return d!==null&&d>=100;});
+  if(stale.length)h+='<section class="strip amber"><b>'+stale.length+' / '+p1.length+'件</b><span>P1のうち'+stale.length+'件が100日以上、更新されていません</span></section>';
+  return h;
+}
+function viewBiz(b,iss){
+  var st=D1.stats||{},sp=D1.stripe,s2=D2.stats||{},mine=iss.filter(function(i){return i.biz===b;}),s=statusOf(b,iss),h='';
+  h+='<section><h3 style="font-size:20px">'+esc(NAME[b])+' <span class="bd '+s[0]+'" style="font-size:13px;padding:2px 10px">'+s[1]+'</span></h3>'+alertsBlock(mine)+'</section>';
+  h+=propsBlock(b);
+  var k='';
+  if(b==='salonrink')k=kpi('プロフィール登録',st.profiles)+kpi('診断 累計',st.diag,'24h: '+(st.diag_24h||0),!(st.diag_24h>0))+kpi('イベント 累計',st.events,'24h: '+(st.events_24h||0),!(st.events_24h>0))+(sp?kpi('売上 直近30日','¥'+(sp.rev_30d||0).toLocaleString(),(sp.charges_30d||0)+'件'):'')+kpi('占い有効 / 会員',st.fortune_active!==undefined?st.fortune_active+' / '+(st.premium||0):undefined)+kpi('AI相談 / 残クレジット',st.deep_advices!==undefined?st.deep_advices+' / '+(st.credits_sum||0):undefined);
+  if(b==='kirei')k=kpi('HPB予約 累計',st.hpb_total)+kpi('ブログ記事',st.kirei_articles!==undefined?st.kirei_articles+'本':undefined,'最新 '+(st.kirei_latest||'-'));
+  if(b==='aokae')k=kpi('記事',st.aokae_articles!==undefined?st.aokae_articles+'本':undefined,'最新 '+(st.aokae_latest||'-'))+kpi('BASE商品（公開）',st.base_items);
+  if(b==='ops')k=kpi('SNS下書き',(s2.sns_draft_count||0)+'件')+kpi('承認待ち',(s2.approval_count||0)+'件')+kpi('アラート 累計',(s2.alert_count||0)+'件')+kpi('最終診断',s2.last_diagnosis||'なし')+kpi('最終操作',s2.last_event||'なし');
+  h+=k?'<section class="kpis">'+k+'</section>':'<p class="dash">この事業の数字は、まだダッシュボードにつながっていません。</p>';
+  var left='';
+  if(b==='salonrink')left=funnelBlock()+kindsBlock();
+  if(b==='ops')left=cronBlock()+snsBlock();
+  h+='<div class="cols">'+(left?'<div class="cl">'+left+'</div>':'')+tasksBlock(b)+'</div>';
+  return h;
+}
+function render(){
+  var iss=issues();
+  $('tabs').innerHTML='<button type="button" class="tab'+(tab==='all'?' on':'')+'" data-tab="all">全体</button>'+BIZ.map(function(b){var m=iss.filter(function(i){return i.biz===b[0];}),red=m.some(function(i){return i.tone==='red';});return'<button type="button" class="tab'+(tab===b[0]?' on':'')+'" data-tab="'+b[0]+'">'+esc(b[1])+(m.length?'<span class="bd '+(red?'red':'amber')+'">'+m.length+'</span>':'')+'</button>';}).join('');
+  $('app').innerHTML=tab==='all'?viewAll(iss):viewBiz(tab,iss);
+}
+function decide(type,id,action,btn){
+  btn.disabled=true;btn.textContent='処理中…';
+  fetch(SB+'ops-console'+Q,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:type,id:id,action:action})})
+   .then(function(r){return r.json();}).then(function(r){if(r&&r.ok)load2();else{btn.disabled=false;btn.textContent='失敗';}})
+   .catch(function(){btn.disabled=false;btn.textContent='失敗';});
+}
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('[data-tab],[data-prop],[data-sns]'):null;if(!t)return;
+  if(t.hasAttribute('data-prop'))return decide('proposal',t.getAttribute('data-prop'),t.getAttribute('data-act'),t);
+  if(t.hasAttribute('data-sns'))return decide('sns',t.getAttribute('data-sns'),t.getAttribute('data-act'),t);
+  tab=t.getAttribute('data-tab');try{history.replaceState(null,'','#'+tab);}catch(x){}render();window.scrollTo(0,0);
+});
+function load1(){
+  return fetch(SB+'vault-dashboard'+Q).then(function(r){
+    if(r.status===403){$('sub').textContent='';$('err').textContent='アクセスキーが無効です。URL末尾の ?k= を確認してください。';throw new Error('403');}
+    return r.json();
+  }).then(function(d){D1=d||{};var n=new Date();$('sub').textContent='更新 '+(n.getMonth()+1)+'/'+n.getDate()+' '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+' ・ 5分ごと自動更新';render();})
+  .catch(function(e){if(String(e).indexOf('403')<0)$('err').textContent='読み込みに失敗しました: '+e;});
+}
+function load2(){
+  return fetch(SB+'ops-console'+Q).then(function(r){return r.json();}).then(function(d){D2=(d&&!d.error)?d:{};render();})
+  .catch(function(){$('err').textContent='アラート・提案の読み込みに失敗しました';});
+}
+load1();load2();setInterval(function(){if(document.querySelector('#app details.nt[open]'))return;load1();load2();},300000);
 })();
 </script>
 </body></html>
