@@ -227,11 +227,11 @@ function load1(){
   return fetch(SB+'vault-dashboard'+Q).then(function(r){
     if(r.status===403){$('sub').textContent='';$('err').textContent='アクセスキーが無効です。URL末尾の ?k= を確認してください。';throw new Error('403');}
     return r.json();
-  }).then(function(d){D1=d||{};var n=new Date();$('sub').textContent='更新 '+(n.getMonth()+1)+'/'+n.getDate()+' '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+' ・ 5分ごと自動更新';render();})
+  }).then(function(d){D1=d||{};if($('err').textContent.indexOf('読み込みに失敗しました:')===0)$('err').textContent='';var n=new Date();$('sub').textContent='更新 '+(n.getMonth()+1)+'/'+n.getDate()+' '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+' ・ 5分ごと自動更新';render();})
   .catch(function(e){if(String(e).indexOf('403')<0)$('err').textContent='読み込みに失敗しました: '+e;});
 }
 function load2(){
-  return fetch(SB+'ops-console'+Q).then(function(r){return r.json();}).then(function(d){D2=(d&&!d.error)?d:{};render();})
+  return fetch(SB+'ops-console'+Q).then(function(r){return r.json();}).then(function(d){D2=(d&&!d.error)?d:{};if($('err').textContent==='アラート・提案の読み込みに失敗しました')$('err').textContent='';render();})
   .catch(function(){$('err').textContent='アラート・提案の読み込みに失敗しました';});
 }
 load1();load2();setInterval(function(){if(document.querySelector('#app details.nt[open]'))return;load1();load2();},300000);
