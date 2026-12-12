@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="background:#FFFFFF;border-radius:18px;box-shadow:0 1px 0 #E5DDCF;padding:20px 18px 14px;display:flex;flex-direction:column;gap:16px;font-family:'Zen Kaku Gothic New',sans-serif;color:#2E2A24;box-sizing:border-box;width:100%">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+    <span style="font-family:'Shippori Mincho',serif;font-size:17px;font-weight:500;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis">キレイ鶴見店 会員証</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#5F584E;white-space:nowrap;flex:none">{{ memberNo }}</span>
+  </div>
+
+  <sc-if value="{{ showLink }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:12px;background:#F7F3EA;border-radius:14px;padding:18px 16px">
+      <span style="font-size:16px;line-height:1.75">お店の会員情報と連携すると、ポイントと前回のカラーがここに表示されます。</span>
+      <div style="background:#1B1815;color:#fff;border-radius:99px;min-height:52px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">お店の会員情報と連携する</div>
+      <span style="font-size:14px;color:#5F584E;line-height:1.7">紙のポイントカードのスタンプも引き継げます</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showPoints }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:baseline;gap:6px">
+        <span style="font-size:14px;color:#5F584E;margin-right:6px">現在のポイント</span>
+        <span style="font-family:'Shippori Mincho',serif;font-size:52px;font-weight:500;line-height:1;color:#2E2A24">{{ points }}</span>
+        <span style="font-family:'Shippori Mincho',serif;font-size:20px;color:#2E2A24">P</span>
+      </div>
+      <div style="position:relative;height:10px;border-radius:99px;background:#EFE8DA">
+        <div style="position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#A98D4B;width:{{ pct }}"></div>
+        <div style="position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#FFFFFF;border-radius:1px"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;font-size:13px;line-height:1.45;color:#5F584E;margin-top:-4px">
+        <div style="display:flex;flex-direction:column;align-items:flex-end;padding-right:6px;border-right:1px solid #E5DDCF"><b style="font-size:14px;color:#2E2A24">25P</b><span>スタンダード</span></div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end"><b style="font-size:14px;color:#2E2A24">50P</b><span>髪質改善</span></div>
+      </div>
+      <sc-if value="{{ showGoal }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;font-size:16px;line-height:1.6"><span>{{ goalName }}まで</span><b style="font-size:20px;color:#8A6B2E;white-space:nowrap">あと{{ goalRest }}P</b></div>
+      </sc-if>
+      <sc-if value="{{ showReward }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:4px;background:#F7F3EA;border:1.5px solid #C9B27C;border-radius:14px;padding:14px 16px">
+          <span style="font-size:17px;font-weight:700;line-height:1.6">{{ rewardMain }}</span>
+          <span style="font-size:15px;color:#5F584E;line-height:1.6">{{ rewardSub }}</span>
+        </div>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{ bonusBooked }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;gap:12px;background:#2E2A24;color:#fff;border-radius:14px;padding:14px 16px">
+        <span style="font-family:'Shippori Mincho',serif;font-size:22px;color:#E7DCC4;flex:none">+2P</span>
+        <span style="font-size:16px;font-weight:700;line-height:1.6">{{ bonusText }}</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{ bonusOpen }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;align-items:center;gap:12px;background:#F7F3EA;border-radius:14px;padding:12px 16px">
+        <span style="font-family:'Shippori Mincho',serif;font-size:20px;color:#8A6B2E;flex:none">+2P</span>
+        <span style="font-size:16px;line-height:1.6">ご来店当日に次回のご予約で<span style="white-space:nowrap">ポイント加算</span></span>
+      </div>
+    </sc-if>
+    <sc-if value="{{ showExpiry }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;gap:10px;background:#FBF1ED;border:1px solid #D9B3A6;border-radius:12px;padding:10px 14px">
+        <span style="font-size:15px;color:#8E5744;line-height:1.6">有効期限 {{ expiry }}</span>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ showLast }}" hint-placeholder-val="{{ true }}">
+    <div style="border-top:1px solid #E5DDCF;padding-top:14px;display:flex;flex-direction:column;gap:10px">
+      <span style="font-size:14px;color:#5F584E">前回のご来店</span>
+      <div style="display:flex;gap:14px;align-items:center">
+        <div style="width:76px;height:76px;border-radius:12px;background:linear-gradient(160deg,#6B5040,#3E2E25);flex:none;display:flex;align-items:flex-end;justify-content:flex-start;padding:5px;box-sizing:border-box"><span style="font-size:10px;background:rgba(255,255,255,.88);color:#5F584E;border-radius:99px;padding:2px 6px;font-weight:700">仕上がり</span></div>
+        <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+          <span style="font-size:16px;font-weight:700">{{ lastDate }}</span>
+          <span style="font-size:16px">{{ lastMenu }}</span>
+          <span style="font-size:15px;color:#5F584E">カラー：{{ lastColor }}</span>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ showFirst }}" hint-placeholder-val="{{ false }}">
+    <div style="border-top:1px solid #E5DDCF;padding-top:14px;display:flex;flex-direction:column;gap:4px">
+      <span style="font-family:'Shippori Mincho',serif;font-size:18px;font-weight:500">初回ご来店ありがとうございます</span>
+      <span style="font-size:15px;color:#5F584E;line-height:1.7">次回から、前回のカラーと仕上がり写真がここに表示されます。</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showPoints }}" hint-placeholder-val="{{ true }}">
+    <div style="background:#1B1815;color:#fff;border-radius:99px;min-height:52px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">今回のご希望を伝える</div>
+    <div style="display:flex;flex-direction:column;margin-top:-4px">
+      <div style="min-height:48px;display:flex;align-items:center;justify-content:space-between;font-size:16px;border-bottom:1px solid #EFE8DA"><span>ポイント履歴・特典を見る</span><span style="color:#A98D4B;font-size:18px">›</span></div>
+      <sc-if value="{{ showLast }}" hint-placeholder-val="{{ true }}">
+        <div style="min-height:48px;display:flex;align-items:center;justify-content:space-between;font-size:16px"><span>過去の写真を見る</span><span style="color:#A98D4B;font-size:18px">›</span></div>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:375,&quot;height&quot;:720},&quot;s&quot;:{&quot;editor&quot;:null,&quot;default&quot;:{&quot;points&quot;:18},&quot;tsType&quot;:&quot;{points?:number;linked?:boolean;booked?:string;expiry?:string;first?:boolean;memberNo?:string;lastDate?:string;lastMenu?:string;lastColor?:string}&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.props.s || {};
+    const linked = s.linked !== false;
+    const pts = s.points ?? 18;
+    const r25 = pts >= 25, r50 = pts >= 50;
+    return {
+      memberNo: linked ? (s.memberNo || 'No. 0012-3456') : '',
+      showLink: !linked,
+      showPoints: linked,
+      points: String(pts),
+      pct: Math.min(100, pts * 2) + '%',
+      showGoal: linked && !r25,
+      goalName: 'スタンダードトリートメント',
+      goalRest: String(25 - pts),
+      showReward: linked && r25,
+      rewardMain: r50 ? '髪質改善トリートメントと交換できます' : 'スタンダードトリートメントと交換できます',
+      rewardSub: r50 ? 'スタンダードトリートメント（25P）との交換もできます。お会計時にスタッフへお伝えください' : '50Pまで貯めて、髪質改善トリートメントと交換することもできます',
+      bonusBooked: linked && !!s.booked,
+      bonusOpen: linked && !s.booked,
+      bonusText: s.booked ? s.booked + ' ご予約済み：ご来店時に+2P' : '',
+      showExpiry: linked && !!s.expiry,
+      expiry: s.expiry || '',
+      showLast: linked && !s.first,
+      showFirst: linked && !!s.first,
+      lastDate: s.lastDate || '9/1（月）',
+      lastMenu: s.lastMenu || '白髪染め＋カット',
+      lastColor: s.lastColor || 'ダークブラウン',
+    };
+  }
+}
+
+</script>
+</body>
+</html>

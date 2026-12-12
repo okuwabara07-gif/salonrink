@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@700&family=Cormorant+Garamond:wght@500&family=Shippori+Mincho:wght@500&display=swap" rel="stylesheet">
+<style>html{background:#DDE3EA}body{margin:0;background:#DDE3EA;font-family:'Zen Kaku Gothic New',sans-serif;color:#2F3833}a{color:#2F6FC4}a:hover{color:#2F3833}</style>
+</helmet>
+
+<section id="s1" style="padding:56px 64px 96px;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;color:#66716A">SALONRINK PASS · 店側 · S1</span>
+      <h1 style="margin:0;font-size:28px;font-weight:900">当日一覧（常時表示）</h1>
+      <p style="margin:0;font-size:14px;line-height:1.8;color:#66716A;max-width:760px">HPB同期と来店前メモから自動で埋まる。スタッフの操作は「登録QRを表示」と「詳細」のみ。</p>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+      <span style="font-size:12px;color:#66716A;font-weight:700">表示幅</span>
+      <sc-for list="{{ widths }}" as="w" hint-placeholder-count="2">
+        <div onClick="{{ w.pick }}" style="cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:12px;padding:6px 12px;border-radius:999px;background:{{ w.bg }};color:{{ w.fg }}">{{ w.label }}</div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="width:{{ frameW }};background:linear-gradient(135deg,#F7FAFE,#EEF4FB);border-radius:18px;display:flex;box-sizing:border-box;font-size:14px;line-height:1.6;color:#1F2A37;box-shadow:0 20px 60px rgba(40,70,120,.18);overflow:hidden">
+    <div style="width:{{ sbW }};flex-shrink:0;box-sizing:border-box;padding:34px 18px 24px;background:linear-gradient(180deg,#FFFFFF,#F3F7FC);border-right:1px solid #E3E9F1;display:flex;flex-direction:column;gap:26px">
+      <div style="display:flex;flex-direction:column;gap:4px;padding:0 12px">
+        <span style="font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:500;line-height:1.1;color:#1F2A37">SalonRink</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700;color:#2A3544"><span>キレイ鶴見店</span><span style="display:flex;color:#7A8494">{{ ic.down }}</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <sc-for list="{{ nav }}" as="n" hint-placeholder-count="7">
+          <div style="display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-radius:14px;font-size:16px;font-weight:700;background:{{ n.bg }};color:{{ n.fg }};box-shadow:{{ n.sh }}">
+            <span style="display:flex;flex:none">{{ n.icon }}</span><span style="white-space:nowrap">{{ n.label }}</span>
+            <sc-if value="{{ n.isNew }}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;font-weight:700;letter-spacing:.04em;color:#fff;background:#3C82D6;border-radius:999px;padding:0 7px;flex:none">NEW</span></sc-if>
+          </div>
+        </sc-for>
+      </div>
+      <div style="margin-top:auto;height:210px;border-radius:16px;background:linear-gradient(170deg,#EAF2FB 0%,#F7EEF1 100%);padding:28px 22px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;box-shadow:0 8px 20px rgba(40,70,120,.12)">
+        <span style="font-family:'Cormorant Garamond',serif;font-size:24px;line-height:1.3;color:#2A3A52">Salon<br>for a<br>Brighter Life.</span>
+        <span style="margin-top:auto;font-size:10.5px;color:#56606E">イラスト（差し替え）</span>
+      </div>
+    </div>
+
+    <div style="flex:1;min-width:0;padding:30px 30px 30px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px">
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div style="display:flex;align-items:center;gap:18px">
+          <h2 style="margin:0;font-size:36px;font-weight:900;line-height:1.2;white-space:nowrap">本日の来店</h2>
+          <span style="font-size:17px;color:#3B4656;white-space:nowrap">2026年9月29日（火）</span>
+          <div style="display:flex;gap:6px">
+            <div style="width:34px;height:34px;border-radius:50%;background:#F1F5FA;display:flex;align-items:center;justify-content:center;color:#7A8494;box-shadow:0 2px 6px rgba(40,70,120,.1)">{{ ic.chevL }}</div>
+            <div style="width:34px;height:34px;border-radius:50%;background:#F1F5FA;display:flex;align-items:center;justify-content:center;color:#7A8494;box-shadow:0 2px 6px rgba(40,70,120,.1)">{{ ic.chevR }}</div>
+          </div>
+          <span style="display:flex;color:#3B4656">{{ ic.cal }}</span>
+          <div style="margin-left:auto;flex:1;max-width:320px;min-width:150px;min-height:48px;display:flex;align-items:center;gap:10px;padding:0 18px;border-radius:999px;background:#F1F5FA;color:#7A8494;font-size:13.5px;box-shadow:0 2px 8px rgba(40,70,120,.08);white-space:nowrap;overflow:hidden"><span style="display:flex;flex:none">{{ ic.search }}</span><span style="overflow:hidden;text-overflow:ellipsis">お客様名・電話番号で検索</span></div>
+          <span style="display:flex;color:#2A3544;flex:none">{{ ic.bell }}</span>
+          <div style="display:flex;align-items:center;gap:10px;flex:none;padding-left:14px;border-left:1px solid #E3E9F1">
+            <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(160deg,#C9A791,#8E5E4A)"></div>
+            <span style="font-size:14px;font-weight:700;white-space:nowrap">キレイ鶴見店</span><span style="display:flex;color:#7A8494">{{ ic.down }}</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#3B4656"><span style="width:7px;height:7px;border-radius:50%;background:#5E9270"></span><b style="color:#4F7E60">9:45 同期済み</b><span>· 30秒ごとに自動更新</span></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="3">
+          <div style="background:{{ k.bg }};border:1px solid {{ k.bd }};border-radius:18px;padding:18px 20px;display:flex;align-items:center;gap:18px;box-shadow:0 8px 24px rgba(40,70,120,.08);min-width:0">
+            <div style="width:56px;height:56px;border-radius:50%;background:{{ k.icBg }};display:flex;align-items:center;justify-content:center;color:{{ k.icFg }};flex:none">{{ k.icon }}</div>
+            <div style="display:flex;flex-direction:column;gap:2px;min-width:max-content;flex:1 0 auto">
+              <span style="font-size:15px;font-weight:700;white-space:nowrap">{{ k.lbl }}</span>
+              <div style="display:flex;align-items:baseline;gap:4px"><span style="font-size:36px;font-weight:900;color:#1E2B3C;line-height:1.15">{{ k.val }}</span><span style="font-size:16px;font-weight:700">{{ k.unit }}</span></div>
+              <span style="font-size:14px;color:#3B4656;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ k.sub }}</span>
+            </div>
+            <sc-if value="{{ k.hasList }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:6px;flex:0 1 150px;min-width:0">
+                <sc-for list="{{ k.list }}" as="li" hint-placeholder-count="3">
+                  <div style="display:flex;justify-content:space-between;font-size:13px;color:#1F2A37;background:rgba(255,255,255,.75);border-radius:8px;padding:3px 12px"><span>{{ li.t }}</span><b style="color:#2A3544">{{ li.c }}</b></div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <sc-for list="{{ filters }}" as="f" hint-placeholder-count="6">
+          <div style="display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font-size:14.5px;font-weight:700;background:{{ f.bg }};color:{{ f.fg }};box-shadow:0 2px 8px rgba(40,70,120,.08)"><span>{{ f.t }}</span><span style="min-width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;background:{{ f.cbg }};color:{{ f.cfg }}">{{ f.c }}</span></div>
+        </sc-for>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+          <div style="min-height:44px;display:flex;align-items:center;gap:16px;padding:0 16px;border-radius:12px;background:#F1F5FA;font-size:14px;box-shadow:0 2px 8px rgba(40,70,120,.08);white-space:nowrap"><span>スタッフ：すべて</span><span style="display:flex;color:#7A8494">{{ ic.down }}</span></div>
+          <div style="width:52px;height:44px;border-radius:12px;background:linear-gradient(90deg,#3C82D6,#2F6FC4);color:#fff;display:flex;align-items:center;justify-content:center">{{ ic.list }}</div>
+          <div style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#3B4656">{{ ic.grid }}</div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:grid;grid-template-columns:{{ cols }};gap:10px;padding:0 16px 2px;font-size:13px;font-weight:700;color:#3B4656">
+          <span>時間</span><span>お客様</span><span>本日のメニュー</span><span>前回</span><span>前回の薬剤</span><span>今回のご希望</span><span>ポイント</span><span>ステータス</span><span style="text-align:center">操作</span>
+        </div>
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+          <div style="display:grid;grid-template-columns:{{ cols }};gap:10px;align-items:center;padding:12px 16px;border-radius:14px;background:{{ r.bg }};border:1.5px solid {{ r.bd }};opacity:{{ r.op }};box-shadow:0 3px 10px rgba(40,70,120,.10)">
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <span style="font-size:22px;font-weight:700;color:{{ r.timeFg }};line-height:1.2">{{ r.time }}</span>
+              <span style="display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:{{ r.stFg }};white-space:nowrap"><span style="display:flex">{{ r.stIcon }}</span>{{ r.stT }}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;min-width:0">
+              <div style="width:44px;height:44px;border-radius:50%;background:{{ r.av }};flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px">{{ r.init }}</div>
+              <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+                <div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap"><strong style="font-size:17px;white-space:nowrap">{{ r.name }}</strong><span style="font-size:13px;color:#3B4656;white-space:nowrap">{{ r.visits }}</span>
+                  <sc-if value="{{ r.line }}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;font-weight:900;color:#fff;background:#06C755;border-radius:999px;padding:0 7px;line-height:17px">LINE</span></sc-if>
+                </div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap">
+                  <sc-for list="{{ r.tags }}" as="b" hint-placeholder-count="0">
+                    <span style="font-size:12.5px;font-weight:700;padding:0 9px;line-height:22px;border-radius:6px;white-space:nowrap;background:{{ b.bg }};color:{{ b.fg }}">{{ b.t }}</span>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+            <span style="font-size:15px;line-height:1.5;font-weight:500;color:{{ r.menuFg }}">{{ r.menu }}</span>
+            <div style="display:flex;flex-direction:column;align-items:center;line-height:1.45;border-left:1px solid #E1E8F0;border-right:1px solid #E1E8F0"><span style="font-size:15px">{{ r.prev }}</span><span style="font-size:15px;font-weight:700;color:{{ r.weeksFg }}">{{ r.weeks }}</span></div>
+            <div style="display:flex;align-items:center;gap:10px;min-width:0">
+              <sc-if value="{{ r.hasThumb }}" hint-placeholder-val="{{ true }}"><div style="width:44px;height:52px;border-radius:8px;background:{{ r.hair }};flex:none;display:{{ thumbD }}"></div></sc-if>
+              <div style="display:flex;flex-direction:column;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;line-height:1.5;color:{{ r.chemFg }};min-width:0">
+                <sc-for list="{{ r.chem }}" as="c" hint-placeholder-count="1"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c }}</span></sc-for>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+              <span style="font-size:15px;font-weight:700;line-height:1.5">{{ r.wish }}</span>
+              <span style="font-size:13.5px;color:#3B4656;line-height:1.5">{{ r.wishSub }}</span>
+              <sc-if value="{{ r.wishPhotos }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;gap:4px;align-items:center"><div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(160deg,#9A7358,#5A4030)"></div><div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(160deg,#B08A70,#6B4E3C)"></div></div>
+              </sc-if>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start">
+              <span style="font-size:16px;font-weight:700;color:{{ r.ptsFg }};white-space:nowrap">{{ r.pts }}</span>
+              <sc-if value="{{ r.given }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:#E0703A"><span style="display:flex">{{ ic.giftSm }}</span>付与済</span></sc-if>
+              <sc-for list="{{ r.ptags }}" as="p" hint-placeholder-count="0">
+                <span style="font-size:13px;font-weight:700;padding:0 10px;line-height:24px;border-radius:999px;white-space:nowrap;background:{{ p.bg }};color:{{ p.fg }}">{{ p.t }}</span>
+              </sc-for>
+            </div>
+            <div style="display:flex;align-items:center">
+              <sc-if value="{{ r.gift }}" hint-placeholder-val="{{ false }}"><span style="display:flex;color:#E0903A">{{ ic.gift }}</span></sc-if>
+              <sc-if value="{{ r.hasChip }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;font-weight:700;padding:0 12px;line-height:28px;border-radius:999px;white-space:nowrap;background:{{ r.chipBg }};color:{{ r.chipFg }}">{{ r.chipT }}</span></sc-if>
+              <sc-if value="{{ r.qr }}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px;font-weight:700;color:#fff;background:linear-gradient(180deg,#4A90E2,#2F6FC4);border-radius:12px;padding:0 12px;min-height:44px;display:flex;align-items:center;white-space:nowrap;box-shadow:0 4px 10px rgba(47,111,196,.3)">登録QRを表示</div></sc-if>
+            </div>
+            <div style="min-height:44px;border-radius:12px;background:#fff;border:1px solid #DDE5EF;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#1F2A37;box-shadow:0 3px 8px rgba(40,70,120,.08)">詳細</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:14px">
+        <div style="background:#fff;border:1px solid #E1E8F0;border-radius:16px;display:flex;align-items:center;gap:14px;overflow:hidden;box-shadow:0 4px 12px rgba(40,70,120,.06);min-width:0">
+          <div style="width:96px;align-self:stretch;background:linear-gradient(160deg,#E8D5C8,#C9AE9A);flex:none"></div>
+          <div style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;padding:12px 0"><strong style="font-size:15px;line-height:1.5">未連携のお客様へ<br>LINE会員のご案内</strong><span style="font-size:13px;color:#3B4656">QRを表示して簡単にご案内できます</span></div>
+          <span style="display:flex;color:#1F2A37;flex:none">{{ ic.qr }}</span><span style="display:flex;color:#7A8494;padding-right:12px;flex:none">{{ ic.chevR }}</span>
+        </div>
+        <sc-for list="{{ foot }}" as="ft" hint-placeholder-count="3">
+          <div style="background:#fff;border:1px solid #E1E8F0;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 12px rgba(40,70,120,.06);min-width:0">
+            <div style="width:52px;height:52px;border-radius:50%;background:{{ ft.icBg }};color:{{ ft.icFg }};display:flex;align-items:center;justify-content:center;flex:none">{{ ft.icon }}</div>
+            <div style="display:flex;flex-direction:column;min-width:0;flex:1">
+              <span style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ ft.lbl }}</span>
+              <div style="display:flex;align-items:baseline;gap:3px"><span style="font-size:28px;font-weight:900;color:{{ ft.vFg }};line-height:1.2">{{ ft.val }}</span><span style="font-size:13px;font-weight:700;color:{{ ft.vFg }}">{{ ft.unit }}</span><span style="margin-left:auto;font-size:11.5px;color:#3B4656">{{ ft.aside }}</span></div>
+              <span style="font-size:12.5px;color:#3B4656">{{ ft.sub }}</span>
+              <sc-if value="{{ ft.bar }}" hint-placeholder-val="{{ false }}"><div style="height:6px;border-radius:99px;background:#F1E6DF;margin-top:4px;overflow:hidden"><div style="width:68%;height:100%;background:linear-gradient(90deg,#F2BD6A,#E08A2E)"></div></div></sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <span style="font-size:13px;color:#3B4656">前回の薬剤は店側のみ表示。お客様のLINEには色名だけが表示されます。</span>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px 32px;max-width:1300px">
+    <sc-for list="{{ legend }}" as="l" hint-placeholder-count="8">
+      <div style="display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.6;padding:10px 0;border-top:1px solid #CCD5E0"><strong>{{ l.k }}</strong><span style="color:#56605A">{{ l.v }}</span></div>
+    </sc-for>
+  </div>
+</section>
+
+<section id="s2-s5" style="padding:24px 64px 120px;display:flex;flex-direction:column;gap:72px">
+  <p style="margin:0;font-size:13px;color:#56605A">S2〜S5はメインパネルのみ表示（サイドバーはS1と共通）。数値はサンプル。</p>
+
+  <div id="s2" style="display:flex;flex-direction:column;gap:20px">
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;color:#66716A">S2 · /salon/today/[reservationId]</span><h2 style="margin:0;font-size:24px;font-weight:900">客の詳細（サイドパネル）</h2></div>
+    <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+      <div style="width:760px;background:#FFFFFF;border-radius:26px;padding:24px 26px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px;box-shadow:0 10px 30px rgba(40,70,120,.10);border:1px solid #E3E9F1">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="width:48px;height:48px;border-radius:50%;box-shadow:inset 0 0 0 1px #DDE5EF;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#2F6FC4">渡</div>
+          <div style="display:flex;flex-direction:column"><strong style="font-size:20px;font-weight:900">渡辺様</strong><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#98948A">No. 0012-0418</span></div>
+          <span style="margin-left:auto;font-size:11.5px;font-weight:700;color:#7A4E00;padding:4px 12px;border-radius:999px;background:#FCEBB4;white-space:nowrap;flex:none">前回から10週</span>
+          <div style="width:40px;height:40px;border-radius:50%;box-shadow:0 1px 4px rgba(40,70,120,.08);border:1px solid #DDE5EF;display:flex;align-items:center;justify-content:center;color:#66716A;font-size:18px">×</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+          <sc-for list="{{ s2stats }}" as="st" hint-placeholder-count="4">
+            <div style="border-radius:16px;padding:10px 14px;box-shadow:inset 0 0 0 1px #DDE5EF"><div style="font-size:11px;font-weight:700;color:#98948A">{{ st.k }}</div><div style="font-size:17px;font-weight:900;color:#2F6FC4">{{ st.v }}</div></div>
+          </sc-for>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:baseline;gap:10px"><strong style="font-size:15px;font-weight:900">薬剤メモ</strong><span style="font-size:11.5px;color:#98948A">直近3回と今回。今回分は前回から自動で複製</span></div>
+          <div style="border-radius:18px;padding:6px 16px;box-shadow:0 2px 8px rgba(40,70,120,.07);border:1px solid #E3E9F1">
+            <div style="display:grid;grid-template-columns:92px repeat(3,minmax(0,1fr)) minmax(0,1.1fr);gap:10px;padding:10px 0;font-size:11px;font-weight:700;color:#98948A;border-bottom:1px solid #DDE5EF">
+              <span></span><span>5/26</span><span>6/23</span><span>7/21</span><span style="color:#2F6FC4">今回 9/29</span>
+            </div>
+            <sc-for list="{{ chemRows }}" as="cr" hint-placeholder-count="10">
+              <div style="display:grid;grid-template-columns:92px repeat(3,minmax(0,1fr)) minmax(0,1.1fr);gap:10px;padding:7px 0;border-bottom:1px solid #EEF2F7;align-items:start">
+                <span style="font-size:11.5px;font-weight:700;color:#66716A">{{ cr.k }}</span>
+                <span style="font-family:{{ cr.ff }};font-size:12px;line-height:1.55">{{ cr.a }}</span>
+                <span style="font-family:{{ cr.ff }};font-size:12px;line-height:1.55">{{ cr.b }}</span>
+                <span style="font-family:{{ cr.ff }};font-size:12px;line-height:1.55">{{ cr.c }}</span>
+                <span style="font-family:{{ cr.ff }};font-size:12px;line-height:1.55;color:#98948A">{{ cr.now }}</span>
+              </div>
+            </sc-for>
+            <div style="display:flex;align-items:center;gap:10px;padding:12px 0 8px">
+              <span style="font-size:12px;font-weight:700;color:#5E9270;white-space:nowrap">今回：前回と同じ（自動）</span>
+              <div style="margin-left:auto;font-size:12px;font-weight:700;color:#2F6FC4;padding:6px 18px;border-radius:999px;white-space:nowrap;flex:none;box-shadow:0 1px 4px rgba(40,70,120,.08);border:1px solid #DDE5EF">修正</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <strong style="font-size:15px;font-weight:900">前回の仕上がり写真</strong>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div style="aspect-ratio:3/4;border-radius:14px;background:linear-gradient(160deg,#6B5040,#3E2E25)"></div>
+              <div style="aspect-ratio:3/4;border-radius:14px;background:linear-gradient(160deg,#7A5C48,#4A372C)"></div>
+            </div>
+            <span style="font-size:11px;color:#98948A">7/21 · 客側表示名：ダークブラウン</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <strong style="font-size:15px;font-weight:900">今回のご希望</strong>
+            <div style="border-radius:16px;padding:14px 16px;box-shadow:inset 0 0 0 1px #DDE5EF;display:flex;flex-direction:column;gap:8px">
+              <span style="font-size:14px;font-weight:900;color:#2F6FC4">少し明るくしたい</span>
+              <span style="font-size:13px;line-height:1.7">夏に向けて少し軽い印象にしたいです。</span>
+              <div style="display:flex;gap:8px"><div style="width:64px;height:64px;border-radius:10px;background:linear-gradient(160deg,#9A7358,#6B4E3C)"></div></div>
+              <span style="font-size:11px;color:#98948A">9/28 20:14 LINEで受信</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="width:420px;background:#FFFFFF;border-radius:26px;padding:24px 26px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px;box-shadow:0 10px 30px rgba(40,70,120,.10);border:1px solid #E3E9F1">
+        <div style="display:flex;align-items:center;gap:10px"><strong style="font-size:20px;font-weight:900">伊藤様</strong><span style="font-size:10.5px;font-weight:700;padding:1px 9px;border-radius:999px;color:#66716A;box-shadow:inset 0 0 0 1px #DDE5EF">未連携</span><span style="margin-left:auto;font-size:12px;color:#98948A">5回目</span></div>
+        <span style="font-size:12px;font-weight:700;color:#66716A">未連携のお客様（パネル上部に表示）</span>
+        <div style="align-self:center;width:260px;height:260px;border-radius:20px;background:#fff;padding:18px;box-sizing:border-box;box-shadow:0 4px 12px rgba(40,70,120,.12)">
+          <div style="width:100%;height:100%;background:repeating-conic-gradient(#2F3833 0 25%,#fff 0 50%) 0 0/22px 22px;border-radius:4px;position:relative">
+            <div style="position:absolute;inset:36%;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:Caveat,cursive;font-size:22px;color:#D2503C">S</div>
+          </div>
+        </div>
+        <span style="text-align:center;font-size:15px;font-weight:900;line-height:1.6">LINEで読み取ると<br>会員証が作られます</span>
+        <span style="text-align:center;font-size:12px;color:#98948A">このQRは伊藤様専用です · QRは30分で失効します（残り29分）</span>
+        <div style="border-radius:16px;padding:12px 14px;box-shadow:inset 0 0 0 1px #DDE5EF;font-size:12.5px;line-height:1.7;color:#56605A">ポイントは未連携の間も貯まっています（現在 23P）。連携するとLINEに表示されます。</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="s3" style="display:flex;flex-direction:column;gap:20px">
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;color:#66716A">S3 · /salon/pass/migrate</span><h2 style="margin:0;font-size:24px;font-weight:900">紙カードの移行</h2></div>
+    <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+      <div style="width:1100px;max-width:100%;background:#FFFFFF;border-radius:26px;padding:24px 26px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px;box-shadow:0 10px 30px rgba(40,70,120,.10);border:1px solid #E3E9F1">
+        <div style="display:flex;align-items:center;gap:18px;padding:22px 24px;border-radius:20px;box-shadow:inset 0 0 0 1px #DDE5EF">
+          <div style="display:flex;flex-direction:column;gap:2px"><strong style="font-size:15px;font-weight:900">紙カードを撮影・アップロード</strong><span style="font-size:12px;color:#98948A">表と裏をまとめて撮影できます。複数枚を一度に読み取ります。</span></div>
+          <div style="margin-left:auto;display:flex;gap:12px">
+            <div style="min-height:42px;padding:0 20px;display:flex;align-items:center;border-radius:999px;font-size:13px;font-weight:700;color:#2F6FC4;box-shadow:0 2px 8px rgba(40,70,120,.07);border:1px solid #E3E9F1">画像を選ぶ</div>
+            <div style="min-height:42px;padding:0 20px;display:flex;align-items:center;border-radius:999px;font-size:13px;font-weight:700;color:#fff;background:linear-gradient(90deg,#3C82D6,#2F6FC4);box-shadow:0 4px 10px rgba(47,111,196,.25)">撮影する</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <sc-for list="{{ migChips }}" as="mc" hint-placeholder-count="3">
+            <div style="font-size:12px;font-weight:700;padding:8px 17px;border-radius:999px;background:{{ mc.bg }};color:{{ mc.fg }};box-shadow:{{ mc.sh }}">{{ mc.t }}<span style="opacity:.75;font-weight:500;margin-left:4px">{{ mc.c }}</span></div>
+          </sc-for>
+          <span style="margin-left:auto;font-size:12px;color:#98948A">48枚 読み取り済み · 確度80%未満を「要確認」</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:grid;grid-template-columns:56px minmax(120px,1fr) 90px minmax(200px,1.6fr) 80px 124px;gap:12px;padding:0 16px;font-size:11px;font-weight:700;color:#98948A"><span></span><span>客名</span><span>スタンプ</span><span>薬剤履歴</span><span>確度</span><span></span></div>
+          <sc-for list="{{ migRows }}" as="mr" hint-placeholder-count="4">
+            <div style="display:grid;grid-template-columns:56px minmax(120px,1fr) 90px minmax(200px,1.6fr) 80px 124px;gap:12px;align-items:center;padding:10px 16px;border-radius:18px;background:{{ mr.bg }};box-shadow:0 2px 8px rgba(40,70,120,.07);border:1px solid #E3E9F1">
+              <div style="width:56px;height:40px;border-radius:8px;background:#F1F5FA;box-shadow:inset 0 0 0 1px #DDE5EF"></div>
+              <strong style="font-size:13px">{{ mr.name }}</strong>
+              <span style="font-size:13px;font-weight:700">{{ mr.st }}</span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#56605A">{{ mr.chem }}</span>
+              <span style="font-size:13px;font-weight:900;color:{{ mr.cf }}">{{ mr.conf }}</span>
+              <span style="font-size:11.5px;font-weight:700;text-align:center;padding:5px 8px;border-radius:999px;box-sizing:border-box;max-width:100%;color:{{ mr.sf }};box-shadow:inset 0 0 0 1px #DDE5EF">{{ mr.status }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="width:1100px;max-width:100%;background:#FFFFFF;border-radius:26px;padding:24px 26px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px;box-shadow:0 10px 30px rgba(40,70,120,.10);border:1px solid #E3E9F1">
+        <div style="display:flex;align-items:center;gap:12px"><strong style="font-size:16px;font-weight:900">要確認の確認</strong><span style="font-size:12px;color:#98948A">3 / 6件目</span><div style="margin-left:auto;display:flex;gap:8px"><div style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#2F6FC4;font-weight:900;box-shadow:0 1px 4px rgba(40,70,120,.08);border:1px solid #DDE5EF">‹</div><div style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#2F6FC4;font-weight:900;box-shadow:0 1px 4px rgba(40,70,120,.08);border:1px solid #DDE5EF">›</div></div></div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px">
+          <div style="border-radius:18px;padding:16px;box-shadow:inset 0 0 0 1px #DDE5EF;display:flex;flex-direction:column;gap:8px">
+            <div style="aspect-ratio:1.6;border-radius:10px;background:#F1F5FA;border:1px solid #DDD3CA;display:flex;align-items:center;justify-content:center;font-size:12px;color:#98948A">紙カードの画像</div>
+            <span style="font-size:11px;color:#98948A">IMG_0412.jpg · 拡大・回転はクリック</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <sc-for list="{{ reviewFields }}" as="rf" hint-placeholder-count="4">
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <div style="display:flex;justify-content:space-between"><span style="font-size:11px;font-weight:700;color:#98948A">{{ rf.k }}</span><span style="font-size:11px;font-weight:700;color:{{ rf.cf }}">{{ rf.conf }}</span></div>
+                <div style="font-family:{{ rf.ff }};font-size:13.5px;padding:10px 14px;border-radius:14px;background:{{ rf.bg }};box-shadow:inset 0 0 0 1px #DDE5EF">{{ rf.v }}</div>
+              </div>
+            </sc-for>
+            <div style="display:flex;gap:10px;margin-top:6px">
+              <div style="min-height:42px;padding:0 18px;display:flex;align-items:center;border-radius:999px;font-size:13px;font-weight:700;color:#98948A;box-shadow:0 2px 8px rgba(40,70,120,.07);border:1px solid #E3E9F1">却下</div>
+              <div style="margin-left:auto;min-height:42px;padding:0 22px;display:flex;align-items:center;border-radius:999px;font-size:13px;font-weight:700;color:#fff;background:linear-gradient(90deg,#3C82D6,#2F6FC4);box-shadow:0 4px 10px rgba(47,111,196,.25)">修正して承認</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="s4" style="display:flex;flex-direction:column;gap:20px">
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;color:#66716A">S4 · /salon/pass/settings</span><h2 style="margin:0;font-size:24px;font-weight:900">PASS設定</h2></div>
+    <div style="width:1100px;max-width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start">
+      <div style="background:#FFFFFF;border-radius:22px;padding:20px 22px;box-shadow:0 4px 14px rgba(40,70,120,.08);border:1px solid #E3E9F1;display:flex;flex-direction:column;gap:12px">
+        <strong style="font-size:15px;font-weight:900">ポイント規定</strong>
+        <sc-for list="{{ rulesSet }}" as="rs" hint-placeholder-count="5">
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 15px;border-radius:14px;box-shadow:inset 0 0 0 1px #DDE5EF">
+            <div style="display:flex;flex-direction:column;flex:1;min-width:0"><strong style="font-size:12.5px;line-height:1.5">{{ rs.k }}</strong><span style="font-size:10.5px;color:#98948A">{{ rs.sub }}</span></div>
+            <span style="font-size:14px;font-weight:900;color:#2F6FC4;white-space:nowrap">{{ rs.v }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="background:#FFFFFF;border-radius:22px;padding:20px 22px;box-shadow:0 4px 14px rgba(40,70,120,.08);border:1px solid #E3E9F1;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:baseline;gap:10px"><strong style="font-size:15px;font-weight:900">特典</strong><span style="font-size:11px;color:#98948A">SALON BOARDに0円・店内専用で登録したメニュー名と前方一致で判定</span></div>
+        <div style="display:grid;grid-template-columns:minmax(210px,1.3fr) 64px minmax(0,1.4fr) 52px;gap:12px;font-size:11px;font-weight:700;color:#98948A;padding:0 4px"><span>名称</span><span>必要P</span><span>SALON BOARDの交換メニュー名</span><span>有効</span></div>
+        <sc-for list="{{ rewardSet }}" as="rw" hint-placeholder-count="2">
+          <div style="display:grid;grid-template-columns:minmax(210px,1.3fr) 64px minmax(0,1.4fr) 52px;gap:12px;align-items:center">
+            <div style="font-size:13px;padding:10px 12px;border-radius:12px;box-shadow:inset 0 0 0 1px #DDE5EF">{{ rw.name }}</div>
+            <div style="font-size:13px;font-weight:900;color:#2F6FC4;padding:10px 12px;border-radius:12px;box-shadow:inset 0 0 0 1px #DDE5EF">{{ rw.p }}</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:10px 12px;border-radius:12px;box-shadow:inset 0 0 0 1px #DDE5EF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ rw.menu }}</div>
+            <div style="width:46px;height:26px;border-radius:999px;background:linear-gradient(90deg,#3C82D6,#2F6FC4);position:relative"><div style="position:absolute;top:3px;left:23px;width:20px;height:20px;border-radius:50%;background:#fff"></div></div>
+          </div>
+        </sc-for>
+        <div style="align-self:flex-start;font-size:12px;font-weight:700;color:#98948A;padding:8px 16px;border-radius:999px;box-shadow:inset 0 0 0 1px #DDE5EF">＋ 特典を追加</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="s5" style="display:flex;flex-direction:column;gap:20px">
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;color:#66716A">S5 · /salon/pass/stats</span><h2 style="margin:0;font-size:24px;font-weight:900">導入効果</h2></div>
+    <div style="width:1100px;max-width:100%;display:flex;flex-direction:column;gap:22px">
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px">
+        <sc-for list="{{ statKpis }}" as="k" hint-placeholder-count="4">
+          <div style="border-radius:20px;padding:16px 19px;box-shadow:0 4px 14px rgba(40,70,120,.08);border:1px solid #E3E9F1;background:#FFFFFF">
+            <div style="font-size:12px;font-weight:700;color:#98948A">{{ k.lbl }}</div>
+            <div style="font-size:34px;font-weight:900;color:#2F6FC4;line-height:1.35">{{ k.val }}<small style="font-size:14px;font-weight:700;color:#66716A;margin-left:3px">{{ k.unit }}</small></div>
+            <div style="font-size:12px;font-weight:700;color:#5E9270">{{ k.delta }}</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="background:#FFFFFF;border-radius:22px;padding:20px 22px;box-shadow:0 4px 14px rgba(40,70,120,.08);border:1px solid #E3E9F1;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:center;gap:16px"><strong style="font-size:15px;font-weight:900">月別の推移</strong>
+          <div style="display:flex;gap:14px;font-size:11.5px;color:#66716A;margin-left:auto"><span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:#3C82D6"></span>LINE会員登録率</span><span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:#8FB8E8"></span>次回予約率</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;height:220px;align-items:end;padding:0 8px;border-bottom:1px solid #D5DDE8">
+          <sc-for list="{{ months }}" as="mo" hint-placeholder-count="6">
+            <div style="display:flex;gap:6px;align-items:flex-end;justify-content:center;height:100%">
+              <div style="width:26px;border-radius:8px 8px 0 0;background:#3C82D6;height:{{ mo.a }}"></div>
+              <div style="width:26px;border-radius:8px 8px 0 0;background:#8FB8E8;height:{{ mo.b }}"></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;padding:0 8px">
+          <sc-for list="{{ months }}" as="mo" hint-placeholder-count="6">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:12px;font-weight:700">{{ mo.m }}</span><span style="font-size:11px;color:#98948A">{{ mo.lbl }}</span></div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="components" style="display:flex;flex-direction:column;gap:16px;max-width:1100px;border-top:1px solid #CCD5E0;padding-top:28px">
+    <h2 style="margin:0;font-size:22px;font-weight:900">新規コンポーネント一覧</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:4px 32px">
+      <sc-for list="{{ comps }}" as="cp" hint-placeholder-count="8">
+        <div style="display:flex;flex-direction:column;gap:2px;padding:12px 0;border-bottom:1px solid #CCD5E0"><div style="display:flex;justify-content:space-between;gap:12px"><strong style="font-size:14px">{{ cp.n }}</strong><span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#56605A">{{ cp.where }}</span></div><span style="font-size:13px;line-height:1.6;color:#56605A">{{ cp.d }}</span></div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { w: 1440 };
+  renderVals() {
+    const h = React.createElement;
+    const mk = (w) => (...c) => h('svg', { width: w, height: w, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }, ...c);
+    const sv = mk(22), sm = mk(14), lg = mk(28);
+    const pa = d => h('path', { d });
+    const R = (x, y, w, hh, rx) => h('rect', { x, y, width: w, height: hh, rx });
+    const C = (cx, cy, r) => h('circle', { cx, cy, r });
+    const P = {
+      home: [pa('M3 10.8 12 3.5l9 7.3'), pa('M5.5 9.5V20a1 1 0 0 0 1 1H9.8v-5.6a2.2 2.2 0 0 1 4.4 0V21h3.3a1 1 0 0 0 1-1V9.5')],
+      pass: [pa('M12 3.5c3 2.2 5.5 3 8 3v5.2c0 4.3-3.3 7.4-8 8.8-4.7-1.4-8-4.5-8-8.8V6.5c2.5 0 5-.8 8-3z')],
+      cal: [R(3.5, 5, 17, 15.5, 2.5), pa('M3.5 10h17M8 3v4M16 3v4')],
+      users: [C(9, 8, 3.5), pa('M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5'), pa('M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.5 5.2')],
+      mail: [R(3, 5.5, 18, 13, 2.5), pa('m3.5 7 8.5 6 8.5-6')],
+      link: [C(6, 12, 2.5), C(18, 6, 2.5), C(18, 18, 2.5), pa('M8.3 11 15.7 7M8.3 13l7.4 4')],
+      gear: [C(12, 12, 3), pa('M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8')],
+      search: [C(11, 11, 6.5), pa('m20 20-4.2-4.2')],
+      bell: [pa('M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z'), pa('M10 20.5a2 2 0 0 0 4 0')],
+      line: [pa('M12 4c-5 0-8.5 3.2-8.5 7 0 3.4 2.8 6.1 6.7 6.8L10 21l3.5-3.1c4.2-.4 7-3.2 7-6.9 0-3.8-3.5-7-8.5-7z')],
+      clip: [R(5, 4.5, 14, 17, 2.5), pa('M9 4.5V3h6v1.5M8.5 10h7M8.5 13.5h7M8.5 17h4.5')],
+      gift: [R(4, 9, 16, 11.5, 1.5), pa('M3 9h18M12 9v11.5M12 9C10.5 5.5 7 5 7 7.2 7 9 12 9 12 9zm0 0c1.5-3.5 5-4 5-1.8C17 9 12 9 12 9z')],
+      clock: [C(12, 12, 8.5), pa('M12 7.5V12l3 2')],
+      check: [C(12, 12, 8.5), pa('m8.3 12.2 2.5 2.5 4.9-5')],
+      list: [pa('M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01')],
+      grid: [R(4, 4, 6.5, 6.5, 1), R(13.5, 4, 6.5, 6.5, 1), R(4, 13.5, 6.5, 6.5, 1), R(13.5, 13.5, 6.5, 6.5, 1)],
+      chevL: [pa('m14.5 6-6 6 6 6')], chevR: [pa('m9.5 6 6 6-6 6')], down: [pa('m6 9.5 6 6 6-6')],
+      qr: [R(3.5, 3.5, 6.5, 6.5, 1), R(14, 3.5, 6.5, 6.5, 1), R(3.5, 14, 6.5, 6.5, 1), pa('M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 19.5h1.5M19 14h1.5')],
+      crown: [pa('M4 17.5 3 7.5l5 4 4-6 4 6 5-4-1 10z'), pa('M4.5 20.5h15')],
+    };
+    const ic = {}; for (const k in P) ic[k] = sv(...P[k]);
+    ic.giftSm = sm(...P.gift);
+    const narrow = this.state.w === 1280;
+    const ST = { done: ['来店済', sm(...P.check), '#2F6FC4'], res: ['予約', sm(...P.clock), '#E0803A'], over: ['来店周期超過', sm(...P.clock), '#9A6200'] };
+    const AV = ['linear-gradient(160deg,#C9A791,#8E6A58)', 'linear-gradient(160deg,#B99482,#7C5646)', 'linear-gradient(160deg,#D2B3A0,#9A7462)'];
+    const HAIR = ['linear-gradient(160deg,#8A6450,#4A3226)', 'linear-gradient(160deg,#A07A60,#5E4232)', 'linear-gradient(160deg,#6E5040,#3A2A20)'];
+    const LINKTAG = { t: '未連携', bg: '#EDF1F6', fg: '#3B4656' }, NEWTAG = { t: '新規', bg: '#F06A6A', fg: '#fff' };
+    const base = { bg: '#FFFFFF', bd: '#E1E8F0', op: 1, line: true, tags: [], menuFg: '#1F2A37', weeksFg: '#1F2A37', chemFg: '#1F2A37', hasThumb: true, wish: '—', wishSub: '', wishPhotos: false, ptsFg: '#E0503A', given: false, ptags: [], gift: false, chip: null, qr: false };
+    const rows = [
+      { time: '9:30', st: 'done', name: '佐藤 様', visits: '12回目', menu: '白髪染め＋カット', prev: '9/1', weeks: '4週', chem: ['7/0+6/0', '1:1 / OX6%', '25分'], wish: '前回と同じ', pts: '+7P → 31P', given: true, gift: true, op: 0.85, bg: '#FFFFFF' },
+      { time: '10:00', st: 'done', name: '鈴木 様', visits: '8回目', menu: 'リタッチ', prev: '9/3', weeks: '4週', chem: ['6/0 単品 / OX6%', '20分'], pts: '14P' },
+      { time: '10:30', st: 'res', name: '高橋 様', visits: '', line: false, tags: [NEWTAG], menu: '白髪染め＋カット', prev: '—', weeks: '', chem: ['履歴なし'], chemFg: '#56606E', hasThumb: false, wish: '白髪が気になる', wishSub: '「顔まわりが特に」', pts: '—', ptsFg: '#56606E', chip: { t: '新規', bg: '#EDF1F6', fg: '#3B4656' } },
+      { time: '11:00', st: 'res', name: '伊藤 様', visits: '5回目', line: false, tags: [LINKTAG], menu: 'カラー＋トリートメント', prev: '8/28', weeks: '5週', chem: ['5/0+7/0', '2:1 / OX6%', '25分'], pts: '未連携', ptsFg: '#3B4656', qr: true },
+      { time: '11:30', st: 'over', name: '渡辺 様', visits: '20回目', menu: '白髪染め', prev: '7/21', weeks: '10週', weeksFg: '#9A6200', chem: ['6/0+8/0', '1:1 / OX6%', '30分'], wish: '少し明るくしたい', pts: '11P', bg: '#FFF8E1', bd: '#F0DC9A', chip: { t: '来店周期超過', bg: '#FCEBB4', fg: '#7A4E00' } },
+      { time: '13:00', st: 'res', name: '山本 様', visits: '15回目', menu: '白髪染め＋カット', prev: '9/2', weeks: '4週', chem: ['7/0 単品 / OX6%', '25分'], wish: '写真で伝えたい', wishSub: '写真2枚', wishPhotos: true, pts: '27P', ptags: [{ t: '25P交換可', bg: '#B8894A', fg: '#fff' }], gift: true },
+      { time: '14:00', st: 'res', name: '中村 様', visits: '9回目', menu: 'リタッチ＋カット', prev: '9/8', weeks: '3週', chem: ['6/0+7/0', '1:1 / OX6%', '20分'], pts: '20P', ptags: [{ t: '+2P', bg: '#5E9270', fg: '#fff' }], chip: { t: '+2P対象', bg: '#E3EFE6', fg: '#3F6B50' } },
+      { time: '15:30', st: 'res', name: '小林 様', visits: '6回目', menu: 'カラー（金額未確定）', menuFg: '#6E625A', prev: '8/25', weeks: '5週', chem: ['6/0 単品 / OX6%', '25分'], pts: '同期待ち', ptsFg: '#6E625A', bg: '#F3F5F8', bd: '#DDE3EA', chip: { t: '同期待ち', bg: '#EDF1F6', fg: '#3B4656' } },
+    ].map((r, i) => {
+      const x = { ...base, ...r };
+      const [stT, stIcon, stFg] = ST[x.st];
+      return { ...x, stT, stIcon, stFg, timeFg: x.st === 'over' ? '#9A6200' : '#2F6FC4', init: x.name[0], av: AV[i % 3], hair: HAIR[i % 3], hasChip: !!x.chip, chipT: x.chip ? x.chip.t : '', chipBg: x.chip ? x.chip.bg : '', chipFg: x.chip ? x.chip.fg : '' };
+    });
+    const navDef = [['home', 'ホーム'], ['pass', '本日のPASS'], ['cal', '予約'], ['users', '顧客'], ['mail', 'DM配信'], ['link', '連携'], ['gear', '設定']];
+    const nav = navDef.map(([k, label]) => {
+      const on = k === 'home';
+      return { label, icon: ic[k], isNew: k === 'pass', bg: on ? 'linear-gradient(90deg,#3C82D6,#2F6FC4)' : 'transparent', fg: on ? '#fff' : '#1F2A37', sh: on ? '0 6px 16px rgba(47,111,196,.3)' : 'none' };
+    });
+    const done = rows.filter(r => r.st === 'done').length;
+    const flt = [['すべて', rows.length], ['来店済み', done], ['予約', rows.length - done], ['未連携', 1], ['交換可', 1], ['来店周期超過', 1]];
+    return {
+      ic,
+      frameW: this.state.w + 'px',
+      sbW: narrow ? '220px' : '250px',
+      thumbD: narrow ? 'none' : 'block',
+      cols: narrow ? '76px minmax(0,1.5fr) minmax(0,1fr) 50px minmax(0,1.2fr) minmax(0,1.1fr) 92px 104px 64px' : '88px minmax(0,1.5fr) minmax(0,1fr) 60px minmax(0,1.4fr) minmax(0,1.1fr) 104px 112px 80px',
+      widths: [1440, 1280].map(w => ({ label: w + 'px', pick: () => this.setState({ w }), bg: this.state.w === w ? '#2F3833' : 'transparent', fg: this.state.w === w ? '#fff' : '#2F3833' })),
+      nav,
+      kpis: [
+        { icon: lg(...P.users), bg: 'linear-gradient(120deg,#FFF6F6,#FDE6E6)', bd: '#F8DADA', icBg: '#FDE3E3', icFg: '#E0605A', lbl: '本日の来店', val: String(rows.length), unit: '名', sub: '来店済み ' + done + '名　予約 ' + (rows.length - done) + '名', hasList: false, list: [] },
+        { icon: lg(...P.line), bg: 'linear-gradient(120deg,#F3FBF6,#DDF3E6)', bd: '#CFEBDA', icBg: '#D5F1E0', icFg: '#1FA85A', lbl: 'LINE会員', val: '7', unit: '名', sub: '未登録 1名（伊藤様）', hasList: false, list: [] },
+        { icon: lg(...P.clip), bg: 'linear-gradient(120deg,#F5F9FE,#E3EDFA)', bd: '#D6E3F5', icBg: '#DCE8F8', icFg: '#2F6FC4', lbl: '今日の注目', val: '3', unit: '件', sub: '', hasList: true, list: [{ t: '交換可', c: '1' }, { t: '来店周期超過', c: '1' }, { t: '未連携', c: '1' }] },
+      ],
+      filters: flt.map(([t, c], i) => ({ t, c: String(c), bg: i === 0 ? 'linear-gradient(90deg,#3C82D6,#2F6FC4)' : '#FFFFFF', fg: i === 0 ? '#fff' : '#1F2A37', cbg: i === 0 ? '#fff' : '#E8EEF6', cfg: i === 0 ? '#2F6FC4' : '#1F2A37' })),
+      rows,
+      foot: [
+        { icon: lg(...P.gift), icBg: '#FDEDE4', icFg: '#E0703A', lbl: '交換可能なお客様', val: '1', unit: '名', vFg: '#E0503A', sub: '25P以上の方', aside: '', bar: false },
+        { icon: lg(...P.clock), icBg: '#FCEBB4', icFg: '#9A6200', lbl: '来店周期超過のお客様', val: '1', unit: '名', vFg: '#9A6200', sub: '8週以上経過', aside: '', bar: false },
+        { icon: lg(...P.crown), icBg: '#FFF1DC', icFg: '#C8923A', lbl: '今月の登録率', val: '68', unit: '%', vFg: '#E0503A', sub: '', aside: '目標 90%', bar: true },
+      ],
+      s2stats: [{ k: '来店回数', v: '20回' }, { k: '初回来店', v: '2021/4/10' }, { k: 'ポイント残高', v: '11P' }, { k: '次回予約', v: 'なし' }],
+      chemRows: (() => {
+        const M = "'JetBrains Mono',monospace", S = "'Zen Kaku Gothic New',sans-serif";
+        return [
+          ['施術区分', 'リタッチ', 'リタッチ', 'フル', '（前回と同じ）', S],
+          ['薬剤', '6/0+8/0 1:1', '6/0+8/0 1:1', '6/0+8/0 1:1', '6/0+8/0 1:1', M],
+          ['オキシ', 'OX6%', 'OX6%', 'OX6%', 'OX6%', M],
+          ['放置時間', '30分', '30分', '30分', '30分', M],
+          ['根元の伸び', '1.2cm', '1.0cm', '1.3cm', '—', M],
+          ['白髪率', '40%', '40%', '45%', '—', M],
+          ['頭皮の状態', '異常なし', '乾燥ぎみ', '異常なし', '—', S],
+          ['仕上がり', '◎', '○', '◎', '—', S],
+          ['申し送り', '—', '顔まわり多め', '次回明るめ希望あり', '—', S],
+          ['客側の色名', 'ダークブラウン', 'ダークブラウン', 'ダークブラウン', '—', S],
+        ].map(([k, a, b, c, now, ff]) => ({ k, a, b, c, now, ff }));
+      })(),
+      migChips: [['すべて', '48', false], ['要確認', '6', true], ['承認済み', '42', false]].map(([t, c, on]) => ({ t, c, bg: on ? 'linear-gradient(90deg,#3C82D6,#2F6FC4)' : '#FFFFFF', fg: on ? '#fff' : '#66716A', sh: on ? '0 3px 8px rgba(47,111,196,.25)' : '0 0 0 1px #E3E9F1' })),
+      migRows: [
+        { name: 'ヤマダ ?子', st: '9個', chem: '6/0+7/0 · OX6', conf: '62%', status: '確認中', bg: '#FCEDEA' },
+        { name: '木村様', st: '14個', chem: '7/0 · OX6 · 25分', conf: '74%', status: '要確認' },
+        { name: '斎藤様', st: '6 or 8個', chem: '（読み取れず）', conf: '48%', status: '要確認' },
+        { name: '松本様', st: '11個', chem: '5/0+6/0 2:1 · OX6', conf: '78%', status: '要確認' },
+      ].map(r => ({ bg: '#FFFFFF', cf: '#D2503C', sf: '#2F6FC4', ...r })),
+      reviewFields: [
+        { k: '客名', v: 'ヤマダ ?子', conf: '確度 55%', cf: '#D2503C', bg: '#F6E6DC', ff: "'Zen Kaku Gothic New',sans-serif" },
+        { k: '照合した顧客', v: '山田 陽子様（No. 0012-0233）', conf: '候補2件', cf: '#D2503C', bg: '#F6E6DC', ff: "'Zen Kaku Gothic New',sans-serif" },
+        { k: 'スタンプ数 → 移行ポイント', v: '9個 → 9P', conf: '確度 96%', cf: '#5E9270', bg: '#FFFFFF', ff: "'Zen Kaku Gothic New',sans-serif" },
+        { k: '薬剤履歴（最新）', v: '6/0+7/0 1:1 / OX6%', conf: '確度 81%', cf: '#5E9270', bg: '#FFFFFF', ff: "'JetBrains Mono',monospace" },
+      ],
+      rulesSet: [
+        { k: '購入ポイント', sub: '税込会計額・端数切り捨て', v: '1,000円 = 1P' },
+        { k: '次回予約ボーナス', sub: '来店当日の次回予約。次回会計時に付与', v: '+2P' },
+        { k: '有効期限', sub: '最終来店日から', v: '12ヶ月' },
+        { k: '店販を対象に含む', sub: '物販の会計もポイント対象', v: 'ON' },
+        { k: '紙スタンプの移行', sub: 'スタンプ1個あたり', v: '1P' },
+      ],
+      rewardSet: [
+        { name: 'スタンダードトリートメント', p: '25P', menu: '【PASS交換】スタンダードTR 25P' },
+        { name: '髪質改善トリートメント', p: '50P', menu: '【PASS交換】髪質改善TR 50P' },
+      ],
+      statKpis: [
+        { lbl: 'LINE会員登録率', val: '68', unit: '%', delta: '前月 +14pt' },
+        { lbl: '次回予約率', val: '54', unit: '%', delta: '導入前 41%' },
+        { lbl: '特典交換数', val: '12', unit: '件', delta: '今月' },
+        { lbl: '紙カードの削減', val: '142', unit: '枚', delta: '累計' },
+      ],
+      months: [['4月', 0, 38, '導入前'], ['5月', 0, 40, '導入前'], ['6月', 22, 44, '導入'], ['7月', 41, 47, ''], ['8月', 54, 51, ''], ['9月', 68, 54, '']].map(([m, a, b, lbl]) => ({ m, a: a + '%', b: b + '%', lbl })),
+      comps: [
+        { n: '会員証カード', where: 'PassCard.dc.html', d: '客側ホーム最上部。7ステートを props で出し分け。' },
+        { n: '進捗バー（2目盛り）', where: 'PassCard 内', d: '0〜50P。25Pに目盛り、下に「25P スタンダード／50P 髪質改善」。' },
+        { n: 'ポイント履歴行', where: '客側 C2', d: '日付・内容・増減。加算は金、減算はグレー。高さ60px。' },
+        { n: '特典行', where: '客側 C2', d: '必要P・名称・交換可否。' },
+        { n: '4択ボタン', where: '客側 C4', d: '2×2、高さ76px。選択時は黒地白文字。' },
+        { n: 'バッジ：新規／未連携', where: '店側 S1', d: '新規＝テラコッタ塗り、未連携＝くぼみ（inset）。' },
+        { n: 'バッジ：25P交換可／+2P／付与済', where: '店側 S1', d: '交換可＝金、+2P＝セージ、付与済＝セージ文字のみ。' },
+        { n: '当日一覧の行', where: '店側 S1', d: '8列グリッド。8週超・同期待ち・来店済みで背景と透明度を変更。' },
+        { n: '薬剤比較表', where: '店側 S2', d: '直近3回＋今回（自動）。薬剤・オキシ等は等幅。' },
+      ],
+      legend: [
+        { k: '通常', v: '鈴木様。情報のみ表示。' },
+        { k: '新規', v: '高橋様。「新規」バッジ、薬剤は「履歴なし」。' },
+        { k: 'LINE未連携', v: '伊藤様。「未連携」バッジと「登録QRを表示」。' },
+        { k: '前回から8週超', v: '渡辺様。行全体を淡い黄色（警告色）、経過週数を琥珀色、ステータス「来店周期超過」。' },
+        { k: '同期待ち', v: '小林様。メニュー金額とポイントをグレーで未確定表示。' },
+        { k: '特典交換可能', v: '山本様。「25P交換可」バッジ。' },
+        { k: '次回予約ボーナス対象', v: '中村様。「+2P」バッジ。' },
+        { k: '来店済み（会計済み）', v: '佐藤様。行を薄くし、付与ポイントを表示。' },
+      ],
+    };
+  }
+}
+
+</script>
+</body>
+</html>

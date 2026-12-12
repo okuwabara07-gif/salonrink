@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Shippori+Mincho:wght@500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>html{background:#E4DED3}body{margin:0;background:#E4DED3;font-family:'Zen Kaku Gothic New',sans-serif;color:#2E2A24}a{color:#8A6B2E}a:hover{color:#2E2A24}</style>
+</helmet>
+
+<section id="c1" style="padding:64px 72px 96px;display:flex;flex-direction:column;gap:40px">
+  <div style="display:flex;flex-direction:column;gap:10px;max-width:900px">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;color:#7A7266">SALONRINK PASS · 客側 LIFF · C1</span>
+    <h1 style="margin:0;font-family:'Shippori Mincho',serif;font-size:32px;font-weight:500">ホーム最上部の会員証カード</h1>
+    <p style="margin:0;font-size:15px;line-height:1.8;color:#5F584E;text-wrap:pretty">既存ホーム（/liff/home）の挨拶の直下に1枚追加。以降の「来店前のご相談」以下は現行のまま。色・角丸・タブは現行コードの値を使用。</p>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start">
+    <div id="c1-home" style="display:flex;flex-direction:column;gap:12px">
+      <span style="font-size:14px;font-weight:700">ホーム全体（通常ステート）</span>
+      <div style="width:375px;height:1180px;border-radius:44px;border:10px solid #1B1815;overflow:hidden;background:#F3EEE5;position:relative;box-sizing:content-box">
+        <div style="position:relative;height:176px;overflow:hidden">
+          <img src="public/miniapp-assets/home-hero.png" alt="" style="width:100%;height:auto;margin-top:-32px;display:block">
+          <div style="position:absolute;left:0;right:0;bottom:0;height:74px;background:linear-gradient(180deg,rgba(243,238,229,0),#F3EEE5)"></div>
+          <img src="public/miniapp-assets/logo-cut.png" alt="" style="position:absolute;left:16px;top:6px;width:74px">
+          <div style="position:absolute;right:16px;top:10px;background:rgba(255,255,255,.88);border-radius:99px;padding:7px 14px;font-size:10.5px;font-weight:700;color:#8A7A5F">設定</div>
+        </div>
+        <div style="padding:0 18px 20px;display:flex;flex-direction:column;gap:14px;margin-top:-14px">
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <h2 style="margin:0;font-family:'Shippori Mincho',serif;font-size:22px;line-height:1.5;font-weight:500">おかえりなさい、<br>田中様</h2>
+            <span style="font-size:11.5px;color:#7A7266">前回のご来店から4週間</span>
+          </div>
+          <dc-import name="PassCard" s="{{ normal }}" hint-size="100%,640px"></dc-import>
+          <div style="background:#FFFFFF;border-radius:18px;padding:17px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 0 #E5DDCF;opacity:.55">
+            <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:'Shippori Mincho',serif;font-size:14px;font-weight:500">来店前のご相談</span><span style="font-size:10.5px;color:#A2988A">既存カード</span></div>
+            <div style="height:6px;border-radius:99px;background:#EFE8DA"></div>
+            <div style="background:#1B1815;color:#fff;text-align:center;border-radius:99px;padding:14px;font-size:13px;font-weight:700">事前カルテを仕上げる</div>
+          </div>
+        </div>
+        <div style="position:absolute;left:0;right:0;bottom:0;display:flex;border-top:1px solid #E5DDCF;background:#fff;box-shadow:0 -2px 8px rgba(46,42,36,.05)">
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:66px;padding:9px 0 10px;position:relative;color:{{ t.color }}">
+              <span style="position:absolute;top:0;left:20%;right:20%;height:3px;border-radius:0 0 99px 99px;background:{{ t.bar }}"></span>
+              <span style="display:flex;align-items:center;justify-content:center;width:38px;height:30px;border-radius:10px;background:{{ t.chip }}">{{ t.icon }}</span>
+              <span style="font-size:11px;line-height:1;font-weight:{{ t.weight }};letter-spacing:.02em">{{ t.label }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px;flex:1;min-width:0">
+      <span style="font-size:14px;font-weight:700">ステート一覧（カード単体・幅375px）</span>
+      <div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">
+        <sc-for list="{{ states }}" as="st" hint-placeholder-count="6">
+          <div style="width:375px;display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;gap:8px;align-items:center">
+              <span style="font-family:'JetBrains Mono',monospace;font-size:12px;background:#2E2A24;color:#fff;padding:2px 8px;border-radius:4px">{{ st.id }}</span>
+              <span style="font-size:15px;font-weight:700">{{ st.label }}</span>
+            </div>
+            <div style="background:#F3EEE5;border-radius:20px;padding:18px">
+              <dc-import name="PassCard" s="{{ st.s }}" hint-size="100%,600px"></dc-import>
+            </div>
+            <span style="font-size:13px;line-height:1.7;color:#5F584E">{{ st.note }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:14px;max-width:1100px;border-top:1px solid #CFC6B6;padding-top:28px">
+    <span style="font-size:15px;font-weight:700">表示項目とデータの対応</span>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px 32px">
+      <sc-for list="{{ mapping }}" as="m" hint-placeholder-count="6">
+        <div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:8px 0;border-bottom:1px solid #DCD4C6"><span>{{ m.k }}</span><span style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#5F584E">{{ m.v }}</span></div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+
+<section id="c2-c5" style="padding:24px 72px 120px;display:flex;flex-direction:column;gap:72px">
+
+  <div id="c2" style="display:flex;flex-direction:column;gap:24px">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;color:#7A7266">C2 · /liff/pass</span>
+      <h2 style="margin:0;font-family:'Shippori Mincho',serif;font-size:26px;font-weight:500">ポイント履歴・特典</h2>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start">
+      <div style="width:375px;height:1420px;border-radius:44px;border:10px solid #1B1815;overflow:hidden;background:#F3EEE5;box-sizing:content-box;display:flex;flex-direction:column">
+        <div style="height:56px;display:flex;align-items:center;padding:0 6px;border-bottom:1px solid #E5DDCF;background:#F3EEE5">
+          <div style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:26px;color:#5F584E">‹</div>
+          <span style="flex:1;text-align:center;font-family:'Shippori Mincho',serif;font-size:17px;font-weight:500;margin-right:44px">ポイント履歴・特典</span>
+        </div>
+        <div style="padding:18px;display:flex;flex-direction:column;gap:22px">
+          <div style="background:#fff;border-radius:18px;padding:20px 18px;box-shadow:0 1px 0 #E5DDCF;display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:14px;color:#5F584E">現在のポイント</span>
+            <div style="display:flex;align-items:baseline;gap:6px"><span style="font-family:'Shippori Mincho',serif;font-size:52px;line-height:1">18</span><span style="font-family:'Shippori Mincho',serif;font-size:20px">P</span></div>
+            <span style="font-size:15px;color:#5F584E;line-height:1.7">有効期限 2027/10/27<br>（最終ご来店日から12ヶ月）</span>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <span style="font-family:'Shippori Mincho',serif;font-size:18px;font-weight:500">特典</span>
+            <sc-for list="{{ rewards }}" as="rw" hint-placeholder-count="2">
+              <div style="background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 0 #E5DDCF;display:flex;align-items:center;gap:14px">
+                <div style="width:56px;height:56px;border-radius:14px;background:#F7F3EA;display:flex;align-items:center;justify-content:center;font-family:'Shippori Mincho',serif;font-size:20px;color:#8A6B2E;flex:none">{{ rw.p }}</div>
+                <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0"><span style="font-size:16px;font-weight:700;line-height:1.5">{{ rw.name }}</span><span style="font-size:15px;color:{{ rw.fg }}">{{ rw.state }}</span></div>
+              </div>
+            </sc-for>
+            <span style="font-size:15px;line-height:1.7;color:#5F584E">交換はお会計時にスタッフへお伝えください。25Pで使うか、50Pまで貯めるかを選べます。</span>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <span style="font-family:'Shippori Mincho',serif;font-size:18px;font-weight:500">履歴</span>
+            <div style="background:#fff;border-radius:16px;box-shadow:0 1px 0 #E5DDCF;padding:0 16px">
+              <sc-for list="{{ history }}" as="hi" hint-placeholder-count="4">
+                <div style="display:flex;align-items:center;gap:12px;min-height:60px;border-bottom:1px solid #EFE8DA">
+                  <span style="font-size:15px;color:#5F584E;width:44px;flex:none">{{ hi.d }}</span>
+                  <span style="font-size:16px;flex:1;line-height:1.5">{{ hi.t }}</span>
+                  <span style="font-family:'Shippori Mincho',serif;font-size:19px;color:{{ hi.fg }};white-space:nowrap">{{ hi.v }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="background:#fff;border-radius:16px;box-shadow:0 1px 0 #E5DDCF;padding:0 16px 8px">
+            <div style="min-height:56px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:16px;font-weight:700">ポイントのルール</span><span style="font-size:15px;color:#5F584E">閉じる ︿</span></div>
+            <sc-for list="{{ rules }}" as="ru" hint-placeholder-count="6">
+              <div style="display:flex;flex-direction:column;gap:2px;padding:10px 0;border-top:1px solid #EFE8DA"><span style="font-size:14px;color:#5F584E">{{ ru.k }}</span><span style="font-size:16px;line-height:1.65">{{ ru.v }}</span></div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;max-width:320px;font-size:14px;line-height:1.8;color:#5F584E">
+        <strong style="color:#2E2A24">データ</strong>
+        <span>残高 pass-get.balance / 期限 pass-get.expires_on / 履歴 pass-get.history（20件）</span>
+        <span>ルール欄は折りたたみ。開いた状態を表示。</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="c3" style="display:flex;flex-direction:column;gap:24px">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;color:#7A7266">C3 · /liff/pass/link</span>
+      <h2 style="margin:0;font-family:'Shippori Mincho',serif;font-size:26px;font-weight:500">会員連携</h2>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span style="font-size:15px;font-weight:700">A · 店頭QRから（完了） / B · 手入力の連携完了も同じ</span>
+        <div style="width:375px;height:760px;border-radius:44px;border:10px solid #1B1815;overflow:hidden;background:#F3EEE5;box-sizing:content-box;display:flex;flex-direction:column;align-items:stretch;padding:88px 24px 32px;box-sizing:border-box;gap:22px">
+          <div style="align-self:center;width:88px;height:88px;border-radius:50%;border:2px solid #C9B27C;display:flex;align-items:center;justify-content:center;font-size:38px;color:#A98D4B">✓</div>
+          <span style="text-align:center;font-family:'Shippori Mincho',serif;font-size:22px;font-weight:500;line-height:1.6">キレイ鶴見店の会員証と<br>連携しました</span>
+          <div style="background:#fff;border-radius:16px;padding:18px;box-shadow:0 1px 0 #E5DDCF;display:flex;flex-direction:column;gap:6px;align-items:center">
+            <span style="font-size:16px;line-height:1.7;text-align:center">紙のスタンプ12個を<br>ポイントに移行しました</span>
+            <span style="font-family:'Shippori Mincho',serif;font-size:36px;color:#8A6B2E">+12P</span>
+          </div>
+          <span style="font-size:15px;line-height:1.7;color:#5F584E;text-align:center">次回からは、お会計のたびに自動でポイントが貯まります。</span>
+          <div style="margin-top:auto;background:#1B1815;color:#fff;border-radius:99px;min-height:52px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">会員証を見る</div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span style="font-size:15px;font-weight:700">B · 手入力</span>
+        <div style="width:375px;height:760px;border-radius:44px;border:10px solid #1B1815;overflow:hidden;background:#F3EEE5;box-sizing:content-box;display:flex;flex-direction:column">
+          <div style="height:56px;display:flex;align-items:center;padding:0 6px;border-bottom:1px solid #E5DDCF">
+            <div style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:26px;color:#5F584E">‹</div>
+            <span style="flex:1;text-align:center;font-family:'Shippori Mincho',serif;font-size:17px;font-weight:500;margin-right:44px">会員情報の連携</span>
+          </div>
+          <div style="padding:24px 20px;display:flex;flex-direction:column;gap:22px;flex:1">
+            <span style="font-size:16px;line-height:1.75">お店に登録しているお名前と、電話番号の下4桁を入力してください。</span>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <span style="font-size:15px;font-weight:700">お名前（カナ）</span>
+              <div style="min-height:56px;border-radius:12px;background:#fff;border:1.5px solid #C9B27C;display:flex;align-items:center;padding:0 16px;font-size:18px">タナカ ハナコ</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <span style="font-size:15px;font-weight:700">電話番号の下4桁</span>
+              <div style="display:flex;gap:10px">
+                <sc-for list="{{ tel4 }}" as="d" hint-placeholder-count="4">
+                  <div style="width:60px;height:64px;border-radius:12px;background:#fff;border:1.5px solid #E5DDCF;display:flex;align-items:center;justify-content:center;font-family:'Shippori Mincho',serif;font-size:28px">{{ d }}</div>
+                </sc-for>
+              </div>
+            </div>
+            <span style="font-size:14px;line-height:1.7;color:#5F584E">入力した情報は、会員情報の照合にのみ使います。</span>
+            <div style="margin-top:auto;background:#1B1815;color:#fff;border-radius:99px;min-height:52px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">連携する</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span style="font-size:15px;font-weight:700">B · 見つからない場合</span>
+        <div style="width:375px;height:760px;border-radius:44px;border:10px solid #1B1815;overflow:hidden;background:#F3EEE5;box-sizing:content-box;display:flex;flex-direction:column;padding:88px 24px 32px;box-sizing:border-box;gap:22px">
+          <div style="align-self:center;width:88px;height:88px;border-radius:50%;border:2px solid #E5DDCF;display:flex;align-items:center;justify-content:center;font-family:'Shippori Mincho',serif;font-size:36px;color:#7A7266">？</div>
+          <span style="text-align:center;font-family:'Shippori Mincho',serif;font-size:22px;font-weight:500;line-height:1.6">会員情報が<br>見つかりませんでした</span>
+          <div style="background:#fff;border-radius:16px;padding:18px;box-shadow:0 1px 0 #E5DDCF">
+            <span style="font-size:16px;line-height:1.8">入力内容は受け付けました。次回ご来店時にスタッフが確認します。紙のスタンプも、確認後にポイントへ移行します。</span>
+          </div>
+          <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+            <div style="border:1.5px solid #E5DDCF;background:#fff;border-radius:99px;min-height:52px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">入力内容を見直す</div>
+            <div style="min-height:48px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#5F584E">ホームへ戻る</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="c4" style="display:flex;flex-direction:column;gap:24px">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;color:#7A7266">C4 · /liff/pass/memo</span>
+      <h2 style="margin:0;font-family:'Shippori Mincho',serif;font-size:26px;font-weight:500">来店前メモ（今回のご希望）</h2>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span style="font-size:15px;font-weight:700">入力（「白髪が気になる」を選択中）</span>
+        <div style="width:375px;height:980px;border-radius:44px;border:10px solid #1B1815;overflow:hidden;background:#F3EEE5;box-sizing:content-box;display:flex;flex-direction:column">
+          <div style="height:56px;display:flex;align-items:center;padding:0 6px;border-bottom:1px solid #E5DDCF">
+            <div style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:26px;color:#5F584E">‹</div>
+            <span style="flex:1;text-align:center;font-family:'Shippori Mincho',serif;font-size:17px;font-weight:500;margin-right:44px">今回のご希望</span>
+          </div>
+          <div style="padding:22px 18px;display:flex;flex-direction:column;gap:20px;flex:1">
+            <span style="font-size:15px;color:#5F584E">10/27（火）10:00 のご予約</span>
+            <span style="font-family:'Shippori Mincho',serif;font-size:21px;font-weight:500;line-height:1.6">次回のご来店について、気になることはありますか？</span>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <sc-for list="{{ choices }}" as="ch" hint-placeholder-count="4">
+                <div style="min-height:76px;border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-size:17px;font-weight:700;line-height:1.45;background:{{ ch.bg }};color:{{ ch.fg }};border:1.5px solid {{ ch.bd }}">{{ ch.t }}</div>
+              </sc-for>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <span style="font-size:15px;font-weight:700">ほかに伝えたいこと（任意）</span>
+              <div style="min-height:104px;border-radius:12px;background:#fff;border:1.5px solid #E5DDCF;padding:12px 14px;font-size:16px;line-height:1.7;box-sizing:border-box">顔まわりの白髪が特に気になります</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <span style="font-size:15px;font-weight:700">写真（最大3枚・任意）</span>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+                <div style="aspect-ratio:1;border-radius:12px;background:linear-gradient(160deg,#6B5040,#3E2E25)"></div>
+                <div style="aspect-ratio:1;border-radius:12px;border:1.5px dashed #C9B27C;display:flex;align-items:center;justify-content:center;font-size:15px;color:#5F584E">＋ 追加</div>
+                <div style="aspect-ratio:1;border-radius:12px;border:1.5px dashed #E5DDCF"></div>
+              </div>
+            </div>
+            <div style="margin-top:auto;background:#1B1815;color:#fff;border-radius:99px;min-height:52px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">スタッフに伝える</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span style="font-size:15px;font-weight:700">送信後</span>
+        <div style="width:375px;height:760px;border-radius:44px;border:10px solid #1B1815;overflow:hidden;background:#F3EEE5;box-sizing:content-box;display:flex;flex-direction:column;padding:88px 24px 32px;box-sizing:border-box;gap:22px">
+          <div style="align-self:center;width:88px;height:88px;border-radius:50%;border:2px solid #C9B27C;display:flex;align-items:center;justify-content:center;font-size:38px;color:#A98D4B">✓</div>
+          <span style="text-align:center;font-family:'Shippori Mincho',serif;font-size:22px;font-weight:500">スタッフに伝わりました</span>
+          <div style="background:#fff;border-radius:16px;padding:18px;box-shadow:0 1px 0 #E5DDCF;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;color:#5F584E">ご予約</span><span style="font-size:18px;font-weight:700">10/27（火）10:00</span></div>
+            <div style="display:flex;flex-direction:column;gap:2px;border-top:1px solid #EFE8DA;padding-top:12px"><span style="font-size:14px;color:#5F584E">お伝えした内容</span><span style="font-size:16px;line-height:1.7">白髪が気になる<br>顔まわりの白髪が特に気になります（写真1枚）</span></div>
+          </div>
+          <span style="font-size:15px;line-height:1.7;color:#5F584E;text-align:center">ご来店前なら、いつでも内容を変えられます。</span>
+          <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+            <div style="border:1.5px solid #E5DDCF;background:#fff;border-radius:99px;min-height:52px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">内容を変更する</div>
+            <div style="min-height:48px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#5F584E">ホームへ戻る</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="c5" style="display:flex;flex-direction:column;gap:24px">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;color:#7A7266">C5 · pass-notify（サロンのLINE公式から配信）</span>
+      <h2 style="margin:0;font-family:'Shippori Mincho',serif;font-size:26px;font-weight:500">LINE通知（Flexメッセージ 2種）</h2>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+      <div style="width:375px;border-radius:44px;border:10px solid #1B1815;overflow:hidden;background:#8FA8C8;box-sizing:content-box;display:flex;flex-direction:column">
+        <div style="height:56px;display:flex;align-items:center;justify-content:center;background:#F7F7F7;font-size:16px;font-weight:700;color:#2E2A24">キレイ鶴見店</div>
+        <div style="padding:18px 14px 28px;display:flex;flex-direction:column;gap:14px">
+          <sc-for list="{{ flex }}" as="fx" hint-placeholder-count="2">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <span style="align-self:center;font-size:12px;color:#fff;background:rgba(0,0,0,.18);border-radius:99px;padding:2px 10px">{{ fx.when }}</span>
+              <div style="display:flex;gap:8px;align-items:flex-start">
+                <div style="width:36px;height:36px;border-radius:50%;background:#fff;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center"><img src="public/miniapp-assets/logo-cut.png" alt="" style="width:30px"></div>
+                <div style="width:280px;background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column">
+                  <div style="background:#F3EEE5;padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:'Shippori Mincho',serif;font-size:16px;font-weight:500;color:#2E2A24">{{ fx.head }}</span><span style="font-family:'Shippori Mincho',serif;font-size:18px;color:#8A6B2E">+2P</span></div>
+                  <div style="padding:14px 16px;font-size:16px;line-height:1.75;color:#2E2A24">{{ fx.body }}</div>
+                  <div style="padding:0 16px 14px;font-size:14px;color:#5F584E">{{ fx.meta }}</div>
+                  <div style="border-top:1px solid #EFE8DA;min-height:52px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#2E2A24">{{ fx.btn }}</div>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;max-width:340px;font-size:14px;line-height:1.8;color:#5F584E">
+        <strong style="color:#2E2A24">送信条件</strong>
+        <span>① 予約前日 10:00：来店前メモの依頼。ボタンはC4へ。</span>
+        <span>② 次回予約がない客へ、前回来店から5週後。ボタンは予約ページ（当面はHPBへの直リンク）。</span>
+        <span>1客あたり月2通まで。決済・購入の導線は置かない。</span>
+      </div>
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const h = React.createElement;
+    const P = { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round' };
+    const icons = {
+      home: h('svg', P, h('path', { d: 'M3 10.8 12 3.5l9 7.3' }), h('path', { d: 'M5.5 9.5V20a1 1 0 0 0 1 1H9.8v-5.6a2.2 2.2 0 0 1 4.4 0V21h3.3a1 1 0 0 0 1-1V9.5' })),
+      records: h('svg', P, h('rect', { x: 3, y: 6.5, width: 18, height: 14, rx: 2.5 }), h('path', { d: 'M8.5 6.5 10 4h4l1.5 2.5' }), h('circle', { cx: 12, cy: 13.3, r: 3.4 })),
+      karte: h('svg', P, h('rect', { x: 4.5, y: 4, width: 15, height: 17, rx: 2.5 }), h('path', { d: 'M8.5 9h7M8.5 12.7h7M8.5 16.4h4.5' })),
+      salon: h('svg', P, h('circle', { cx: 6.3, cy: 6.3, r: 2.6 }), h('circle', { cx: 6.3, cy: 17.7, r: 2.6 }), h('path', { d: 'M20.5 4 8.6 15.9M14.7 14.6l5.8 5.4M8.6 8.1l3.6 3.7' })),
+    };
+    const tabs = [['home', 'ホーム', '#B08654'], ['records', 'きろく', '#7E9A6F'], ['karte', 'マイカルテ', '#A8705C'], ['salon', 'サロン', '#6E86A8']].map(([k, label, c]) => {
+      const on = k === 'home';
+      return { label, icon: icons[k], color: on ? c : '#A2988A', bar: on ? c : 'transparent', chip: on ? c + '1F' : 'transparent', weight: on ? 700 : 500 };
+    });
+    return {
+      tabs,
+      normal: { points: 18 },
+      states: [
+        { id: 'C1-b', label: '次回予約済み', s: { points: 18, booked: '10/27' }, note: '予約済みの+2Pを濃色で強調。未予約時の案内と入れ替わる。' },
+        { id: 'C1-c', label: '25P到達', s: { points: 27 }, note: '交換できることを先に伝え、50Pまで貯める選択肢も併記。' },
+        { id: 'C1-d', label: '50P到達', s: { points: 52 }, note: '上位特典の交換案内。25Pでの交換も可能と補足。' },
+        { id: 'C1-e', label: '有効期限が近い（残り30日）', s: { points: 18, expiry: '2026/10/29まで（あと30日）' }, note: '期限日を淡いテラコッタで控えめに表示。' },
+        { id: 'C1-f', label: '未連携', s: { linked: false }, note: 'ポイント欄の代わりに連携ボタン（C3へ）。' },
+        { id: 'C1-g', label: '初回（履歴なし）', s: { points: 6, first: true }, note: '前回のご来店欄の代わりにお礼文。過去の写真リンクは出さない。' },
+      ],
+      rewards: [
+        { p: '25P', name: 'スタンダードトリートメント', state: 'あと7Pで交換できます', fg: '#5F584E' },
+        { p: '50P', name: '髪質改善トリートメント', state: 'あと32Pで交換できます', fg: '#5F584E' },
+      ],
+      history: [
+        { d: '10/27', t: 'ご来店（6,600円）', v: '+6P', fg: '#8A6B2E' },
+        { d: '10/27', t: '次回予約ボーナス', v: '+2P', fg: '#8A6B2E' },
+        { d: '9/1', t: 'スタンダードトリートメント交換', v: '−25P', fg: '#5F584E' },
+        { d: '9/1', t: '紙カードから移行', v: '+12P', fg: '#8A6B2E' },
+      ],
+      rules: [
+        { k: '購入ポイント', v: 'お会計1,000円ごとに1P（施術・店販ともに対象）' },
+        { k: '次回予約ボーナス', v: 'ご来店当日に次回のご予約をされると、次回ご来店時に+2P' },
+        { k: '特典', v: '25P：スタンダードトリートメント／50P：髪質改善トリートメント' },
+        { k: '交換方法', v: 'お会計時にスタッフにお伝えください（25Pで使うか、50Pまで貯めるかを選べます）' },
+        { k: '有効期限', v: '最終ご来店日から12ヶ月' },
+        { k: '紙カードからの移行', v: '紙のスタンプは1個＝1Pとしてすべて引き継ぎます' },
+      ],
+      tel4: ['1', '2', '3', '4'],
+      choices: ['前回と同じ', '少し明るくしたい', '白髪が気になる', '写真で伝えたい'].map(t => {
+        const on = t === '白髪が気になる';
+        return { t, bg: on ? '#1B1815' : '#fff', fg: on ? '#fff' : '#2E2A24', bd: on ? '#1B1815' : '#E5DDCF' };
+      }),
+      flex: [
+        { when: '10/26（月）', head: '明日のご予約', body: '明日10:00のご予約をお待ちしています。ご来店で+2Pが付きます。', meta: '10/27（火）10:00〜', btn: '今回のご希望を伝える' },
+        { when: '10/6（火）', head: '次回のご予約', body: 'そろそろ根元が気になる時期です。次回のご予約で+2P。', meta: '前回のご来店：9/1（5週間前）', btn: '予約する' },
+      ],
+      mapping: [
+        { k: '現在のポイント', v: 'pass-get.balance' },
+        { k: '特典までの残り', v: 'pass-get.next_reward' },
+        { k: '次回予約ボーナス', v: 'has_pending_bonus' },
+        { k: '予約日（ボーナス表示）', v: 'next_reservation_at' },
+        { k: '前回のご来店', v: 'pass-get.last_visit' },
+        { k: 'カラー名', v: 'last_visit.color_label' },
+        { k: '有効期限', v: 'pass-get.expires_on' },
+      ],
+    };
+  }
+}
+
+</script>
+</body>
+</html>
