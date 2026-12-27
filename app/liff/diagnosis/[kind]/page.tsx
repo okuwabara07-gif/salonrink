@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { bootLiff, diagSessionId, liff } from '../../_lib/liffLite';
+import { track } from '../../_lib/track';
 
 const FN_DIAG = 'https://fmpmgilgvvfezursmyic.supabase.co/functions/v1/hair-diagnose';
 const FN_DEEP = 'https://fmpmgilgvvfezursmyic.supabase.co/functions/v1/deep-advice';
@@ -112,6 +113,7 @@ export default function DiagnosisFlowPage() {
   const onFile = async (f: File | null) => {
     if (!f) return;
     setErr(''); setLimitMsg(''); setStep('analyzing');
+    track('diag_start', { kind });
     try {
       const dataUrl = await fileToDataUrl(f);
       const body: Record<string, unknown> = {
@@ -123,14 +125,16 @@ export default function DiagnosisFlowPage() {
       if (isScalp) body.survey_answers = answers;
       const r = await fetch(FN_DIAG, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       const j = await r.json();
-      if (r.status === 402) { setLimitMsg(String(j?.message ?? '今月の診断回数の上限に達しました。')); setStep('intro'); return; }
-      if (r.status === 429) { setErr(String(j?.message ?? '本日の診断枠が上限です。時間をおいてお試しください。')); setStep('intro'); return; }
+      if (r.status === 402) { track('diag_limit_hit', { kind }); setLimitMsg(String(j?.message ?? '今月の診断回数の上限に達しました。')); setStep('intro'); return; }
+      if (r.status === 429) { track('diag_rate_limited', { kind }); setErr(String(j?.message ?? '本日の診断枠が上限です。時間をおいてお試しください。')); setStep('intro'); return; }
       if (!j?.ok || !j?.result) throw new Error(String(j?.error ?? 'diagnose_failed'));
       setResult(j.result as DiagResult);
       setDiagId(typeof j.id === 'string' ? j.id : null);
       setDeep(null); setDeepNote('');
       setStep('result');
+      track('diag_done', { kind });
     } catch {
+      track('diag_failed', { kind });
       setErr('解析に失敗しました。通信状況をご確認のうえ、もう一度お試しください。');
       setStep(isScalp ? 'survey' : 'intro');
     } finally {
@@ -154,6 +158,7 @@ export default function DiagnosisFlowPage() {
 
   const askDeep = async (q: string) => {
     if (!diagId || deepBusy) return;
+    track('deep_advice_tap', { kind });
     setDeepBusy(true); setDeepNote('');
     try {
       const r = await fetch(FN_DEEP, {
