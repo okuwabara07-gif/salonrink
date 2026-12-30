@@ -1,6 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getLineCredentials } from '@/lib/salon-line-credentials'
-import { replyFor, topicOf, type ReplyLinks } from '@/lib/line/auto-reply'
+import { isButtonText, NOTIFY, quickReply, replyFor, TALK, topicsOf, URGENT, type ReplyFacts, type Topic } from '@/lib/line/auto-reply'
 import crypto from 'crypto'
 import https from 'https'
 
@@ -106,7 +106,7 @@ async function usesPass(salonId: string): Promise<boolean> {
 
 const HOUR = 3600e3
 
-/** 決まった言葉にはその場で案内を返し、文章は店の人に知らせる */
+/** 用件を読み取って案内を返し、人の対応が要るものは店の人に知らせる */
 async function autoReply(event: any, salonId: string, channelToken: string) {
   const userId = event.source?.userId
   const eventId = event.webhookEventId
@@ -115,31 +115,51 @@ async function autoReply(event: any, salonId: string, channelToken: string) {
   const db = createAdminClient()
   const { data: conf } = await db.from('line_auto_reply_settings').select('enabled, links').eq('salon_id', salonId).maybeSingle()
   if (!conf?.enabled) return
+  const facts = conf.links as ReplyFacts
 
-  const topic = event.message.type === 'text' ? topicOf(event.message.text ?? '') : event.message.type === 'sticker' ? 'thanks' : 'other'
-  // 同じ通知が2回届いても1回しか返さない
-  const { error: seen } = await db.from('line_inbound_log').insert({ event_id: eventId, salon_id: salonId, line_user_id: userId, topic })
-  if (seen) return
-
-  const { data: past } = await db.from('line_inbound_log').select('notified, created_at').eq('salon_id', salonId)
-    .eq('line_user_id', userId).neq('event_id', eventId).gte('created_at', new Date(Date.now() - 72 * HOUR).toISOString())
-  // 会話の途中には割り込まない：文章への受付の返信は、72時間ぶりのときだけ
-  const text = topic === 'other' && past?.length ? null : replyFor(topic, conf.links as ReplyLinks)
-  let replied = false
-  if (text) {
-    const res = (await replyMessage(event.replyToken, [{ type: 'text', text }], channelToken).catch(() => null)) as { status?: number } | null
-    replied = res?.status === 200
-    if (!replied) console.error(`[auto-reply] 返信に失敗: ${res?.status ?? 'network'}`)
+  const text: string = event.message.type === 'text' ? (event.message.text ?? '') : ''
+  let topics: Topic[] = event.message.type === 'text' ? topicsOf(text) : event.message.type === 'sticker' ? ['thanks'] : ['human']
+  // 答えられる事実がない用件は、推測で返さず店の人につなぐ
+  if (topics[0] !== 'thanks') {
+    const known = topics.filter((t) => replyFor(t, facts) !== null)
+    topics = known.length ? known : ['other']
   }
 
-  // 人の返事が要るもの（文章・写真、返信に失敗したもの）を店の人のLINEへ。続けて届いても1時間に1回
-  const recent = past?.some((p) => p.notified && Date.parse(p.created_at as string) > Date.now() - HOUR)
+  // 同じ通知が2回届いても1回しか返さない
+  const { error: seen } = await db.from('line_inbound_log').insert({ event_id: eventId, salon_id: salonId, line_user_id: userId, topic: topics.join(',') })
+  if (seen) return
+  const { data: past } = await db.from('line_inbound_log').select('topic, notified, created_at').eq('salon_id', salonId)
+    .eq('line_user_id', userId).neq('event_id', eventId).gte('created_at', new Date(Date.now() - 24 * HOUR).toISOString())
+
+  const main = topics[0]
+  const notice = NOTIFY[main]
+  const lastNotice = Math.max(0, ...(past ?? []).filter((p) => p.notified).map((p) => Date.parse(p.created_at as string)))
   let notified = false
-  if ((topic === 'other' || (text && !replied)) && !recent) notified = await notifyOwner(salonId)
+  // 同じ用件の通知は1時間に1回。急ぎの用件は毎回
+  const same = (past ?? []).some((p) => p.notified && (p.topic as string).split(',')[0] === main && Date.parse(p.created_at as string) > Date.now() - HOUR)
+  if (notice && (URGENT.includes(main) || !same)) notified = await notifyOwner(salonId, notice)
+
+  // 店の人につないだあと24時間は会話の途中とみなし、ボタンと急ぎの用件だけに答える
+  const talking = (past ?? []).some((p) => TALK.includes((p.topic as string).split(',')[0] as Topic))
+  // 読み取れない文が続いたときは、短い返信にする
+  const again = main === 'other' && (past ?? []).some((p) => p.topic === 'other' && Date.parse(p.created_at as string) > Date.now() - HOUR)
+  let replied = false
+  if (main !== 'thanks' && (!talking || isButtonText(text) || URGENT.includes(main))) {
+    const messages: Record<string, unknown>[] = topics.map((t) => ({ type: 'text', text: again ? 'ありがとうございます。こちらもあわせて、お店の者が確認してお返事します。' : replyFor(t, facts) }))
+    messages[messages.length - 1].quickReply = quickReply(topics, facts)
+    const res = (await replyMessage(event.replyToken, messages, channelToken).catch(() => null)) as { status?: number; data?: string } | null
+    replied = res?.status === 200
+    if (!replied) {
+      console.error(`[auto-reply] 返信に失敗: ${res?.status ?? 'network'} ${(res?.data ?? '').slice(0, 300)}`)
+      if (!notified) notified = await notifyOwner(salonId, '自動返信を送れなかったメッセージです。')
+    }
+  } else if (main !== 'thanks' && !notified && Date.now() - lastNotice > HOUR) {
+    notified = await notifyOwner(salonId, 'ご相談中のお客様から、続きのメッセージです。')
+  }
   await db.from('line_inbound_log').update({ replied, notified }).eq('event_id', eventId)
 }
 
-async function notifyOwner(salonId: string): Promise<boolean> {
+async function notifyOwner(salonId: string, notice: string): Promise<boolean> {
   const token = process.env.LINE_OWNER_CHANNEL_ACCESS_TOKEN
   const db = createAdminClient()
   const { data: owner } = await db.from('owner_line_links').select('line_user_id').eq('salon_id', salonId).eq('status', 'active').limit(1).maybeSingle()
@@ -152,7 +172,7 @@ async function notifyOwner(salonId: string): Promise<boolean> {
       body: JSON.stringify({
         to: owner.line_user_id,
         notificationDisabled: hour < 8 || hour >= 22,
-        messages: [{ type: 'text', text: 'お店のLINEに、お客様からお返事が必要なメッセージが届いています。\nhttps://chat.line.biz/' }],
+        messages: [{ type: 'text', text: `お店のLINEに届きました。\n${notice}\nhttps://chat.line.biz/` }],
       }),
     })
     if (!r.ok) console.error(`[auto-reply] 店への通知に失敗: ${r.status}`)
