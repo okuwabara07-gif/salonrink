@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { getAllBlogPostsFromDb } from '@/lib/blog-db'
+import { GUIDES } from '@/lib/for-salons'
 
 const siteUrl = 'https://salonrink.com'
 
@@ -21,6 +22,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 1,
     },
+    ...['/for-salons', ...GUIDES.map(g => `/for-salons/${g.slug}`)].map(path => ({
+      url: new URL(path, baseUrl).toString(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.9,
+    })),
     {
       url: new URL('/register', baseUrl).toString(),
       lastModified: new Date(),

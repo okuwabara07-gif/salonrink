@@ -4,6 +4,20 @@ import { useSearchParams } from 'next/navigation'
 import { registerSalon, sendRegistrationOtp } from './actions'
 import { createClient } from '@/lib/supabase/client'
 
+// 見出しと説明は、フォームの読み込み前（サーバーが返すHTML）にも出す
+function RegisterIntro() {
+  return (
+      <div style={{textAlign:'center',marginBottom:40}}>
+        <div style={{marginBottom:8,lineHeight:1}}>
+          <div style={{fontSize:26,fontWeight:400,letterSpacing:8,color:'#1A1018'}}>SalonRink</div>
+          <div style={{fontSize:10,letterSpacing:4,color:'#B8966A',marginTop:4}}>SalonRink</div>
+        </div>
+        <h1 style={{fontSize:22,fontWeight:400,color:'#1A1018',letterSpacing:2,margin:'16px 0 8px'}}>無料で始める</h1>
+        <p style={{fontSize:13,color:'#888',lineHeight:1.8,margin:0}}>メールアドレスとサロン名だけで、今日からLINE会員証が使えます。<br/>クレジットカードは不要です。</p>
+      </div>
+  )
+}
+
 function RegisterFormContent() {
   const searchParams = useSearchParams()
 
@@ -136,14 +150,7 @@ function RegisterFormContent() {
 
   return (
     <main style={{minHeight:'100vh',background:'#F8F4EF',fontFamily:'Georgia, serif',padding:'40px 20px'}}>
-      <div style={{textAlign:'center',marginBottom:40}}>
-        <div style={{marginBottom:8,lineHeight:1}}>
-          <div style={{fontSize:26,fontWeight:400,letterSpacing:8,color:'#1A1018'}}>SalonRink</div>
-          <div style={{fontSize:10,letterSpacing:4,color:'#B8966A',marginTop:4}}>SalonRink</div>
-        </div>
-        <h1 style={{fontSize:22,fontWeight:400,color:'#1A1018',letterSpacing:2,margin:'16px 0 8px'}}>無料で始める</h1>
-        <p style={{fontSize:13,color:'#888',lineHeight:1.8,margin:0}}>メールアドレスとサロン名だけで、今日からLINE会員証が使えます。<br/>クレジットカードは不要です。</p>
-      </div>
+      <RegisterIntro />
 
       {/* ステップインジケーター */}
       <div style={{display:'flex',justifyContent:'center',alignItems:'center',gap:8,marginBottom:40}}>
@@ -278,9 +285,16 @@ function RegisterFormContent() {
 export default function RegisterPage() {
   return (
     <Suspense fallback={
-      <main style={{minHeight:'100vh',background:'#F8F4EF',fontFamily:'Georgia, serif',padding:'40px 20px',display:'flex',alignItems:'center',justifyContent:'center'}}>
-        <div style={{maxWidth:520,width:'100%',background:'#fff',borderRadius:16,padding:'48px 32px',boxShadow:'0 2px 20px rgba(0,0,0,0.06)',textAlign:'center'}}>
-          <p style={{fontSize:13,color:'#888'}}>読み込み中...</p>
+      <main style={{minHeight:'100vh',background:'#F8F4EF',fontFamily:'Georgia, serif',padding:'40px 20px'}}>
+        <RegisterIntro />
+        <div style={{maxWidth:520,margin:'0 auto',background:'#fff',borderRadius:16,padding:'36px 32px',boxShadow:'0 2px 20px rgba(0,0,0,0.06)'}}>
+          <h2 style={{fontSize:18,fontWeight:400,color:'#1A1018',margin:'0 0 12px'}}>登録の流れ</h2>
+          <ol style={{fontSize:13,color:'#666',lineHeight:2,paddingLeft:20,margin:0,listStyle:'decimal'}}>
+            <li>メールアドレスを入力し、届いたリンクを開く</li>
+            <li>サロン名と担当者名を入力する</li>
+            <li>内容を確認して登録する</li>
+          </ol>
+          <p style={{fontSize:13,color:'#888',margin:'16px 0 0'}}>入力フォームを準備しています…</p>
         </div>
       </main>
     }>
