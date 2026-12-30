@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getLineCredentials } from '@/lib/salon-line-credentials'
+import { replyFor, topicOf, type ReplyLinks } from '@/lib/line/auto-reply'
 import crypto from 'crypto'
 import https from 'https'
 
@@ -79,7 +80,10 @@ export async function POST(
 }
 
 async function handleEvent(event: any, salonId: string, channelToken: string) {
-  if ((event.type === 'follow' || event.type === 'message') && (await usesPass(salonId))) return
+  if ((event.type === 'follow' || event.type === 'message') && (await usesPass(salonId))) {
+    if (event.type === 'message') await autoReply(event, salonId, channelToken)
+    return
+  }
   if (event.type === 'follow') {
     await handleFollow(event, salonId, channelToken)
   } else if (event.type === 'message' && event.message.type === 'text') {
@@ -89,7 +93,7 @@ async function handleEvent(event: any, salonId: string, channelToken: string) {
   }
 }
 
-/** 予約をホットペッパーで受けるサロンか。会員証の登録画面でお客様をつなぐので、ここでは登録も自動返信もしない */
+/** 予約をホットペッパーで受けるサロンか。会員証の登録画面でお客様をつなぐので、ここでは顧客登録をしない */
 async function usesPass(salonId: string): Promise<boolean> {
   const { data, error } = await createAdminClient()
     .from('pass_programs')
@@ -98,6 +102,64 @@ async function usesPass(salonId: string): Promise<boolean> {
     .maybeSingle()
   // 確かめられないときは、誤った案内を送らない側に倒す
   return !!error || !!(data?.enabled && data.reserve_url)
+}
+
+const HOUR = 3600e3
+
+/** 決まった言葉にはその場で案内を返し、文章は店の人に知らせる */
+async function autoReply(event: any, salonId: string, channelToken: string) {
+  const userId = event.source?.userId
+  const eventId = event.webhookEventId
+  if (event.source?.type !== 'user' || !userId || !eventId) return
+
+  const db = createAdminClient()
+  const { data: conf } = await db.from('line_auto_reply_settings').select('enabled, links').eq('salon_id', salonId).maybeSingle()
+  if (!conf?.enabled) return
+
+  const topic = event.message.type === 'text' ? topicOf(event.message.text ?? '') : event.message.type === 'sticker' ? 'thanks' : 'other'
+  // 同じ通知が2回届いても1回しか返さない
+  const { error: seen } = await db.from('line_inbound_log').insert({ event_id: eventId, salon_id: salonId, line_user_id: userId, topic })
+  if (seen) return
+
+  const { data: past } = await db.from('line_inbound_log').select('notified, created_at').eq('salon_id', salonId)
+    .eq('line_user_id', userId).neq('event_id', eventId).gte('created_at', new Date(Date.now() - 72 * HOUR).toISOString())
+  // 会話の途中には割り込まない：文章への受付の返信は、72時間ぶりのときだけ
+  const text = topic === 'other' && past?.length ? null : replyFor(topic, conf.links as ReplyLinks)
+  let replied = false
+  if (text) {
+    const res = (await replyMessage(event.replyToken, [{ type: 'text', text }], channelToken).catch(() => null)) as { status?: number } | null
+    replied = res?.status === 200
+    if (!replied) console.error(`[auto-reply] 返信に失敗: ${res?.status ?? 'network'}`)
+  }
+
+  // 人の返事が要るもの（文章・写真、返信に失敗したもの）を店の人のLINEへ。続けて届いても1時間に1回
+  const recent = past?.some((p) => p.notified && Date.parse(p.created_at as string) > Date.now() - HOUR)
+  let notified = false
+  if ((topic === 'other' || (text && !replied)) && !recent) notified = await notifyOwner(salonId)
+  await db.from('line_inbound_log').update({ replied, notified }).eq('event_id', eventId)
+}
+
+async function notifyOwner(salonId: string): Promise<boolean> {
+  const token = process.env.LINE_OWNER_CHANNEL_ACCESS_TOKEN
+  const db = createAdminClient()
+  const { data: owner } = await db.from('owner_line_links').select('line_user_id').eq('salon_id', salonId).eq('status', 'active').limit(1).maybeSingle()
+  if (!token || !owner) return false
+  const hour = new Date(Date.now() + 9 * HOUR).getUTCHours()
+  try {
+    const r = await fetch('https://api.line.me/v2/bot/message/push', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        to: owner.line_user_id,
+        notificationDisabled: hour < 8 || hour >= 22,
+        messages: [{ type: 'text', text: 'お店のLINEに、お客様からお返事が必要なメッセージが届いています。\nhttps://chat.line.biz/' }],
+      }),
+    })
+    if (!r.ok) console.error(`[auto-reply] 店への通知に失敗: ${r.status}`)
+    return r.ok
+  } catch {
+    return false
+  }
 }
 
 async function handleFollow(event: any, salonId: string, channelToken: string) {

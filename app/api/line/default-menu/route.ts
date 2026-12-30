@@ -30,6 +30,7 @@ export async function POST(req: NextRequest) {
   }
 
   const info = await call('/info')
+  const hook = await call('/channel/webhook/endpoint')
   const list = await call('/richmenu/list')
   const before = await call('/user/all/richmenu')
 
@@ -49,6 +50,7 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({
     account: info.json?.basicId ?? null,
     token_status: info.status,
+    webhook: hook.json,
     default_before: before.json?.richMenuId ?? null,
     cleared,
     default_after: after ? (after.json?.richMenuId ?? null) : undefined,
