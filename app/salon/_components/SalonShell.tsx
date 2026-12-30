@@ -106,7 +106,7 @@ export function Icon({ name, size = 22 }: { name: string; size?: number }) {
 }
 
 
-export type SalonNavKey = 'today' | 'settings' | 'stats'
+export type SalonNavKey = 'today' | 'settings' | 'stats' | 'import'
 
 const NAV: { icon: string; label: string; href: string; key?: SalonNavKey; isNew?: boolean }[] = [
   { icon: 'home', label: 'ホーム', href: '/dashboard' },
@@ -120,6 +120,7 @@ const NAV: { icon: string; label: string; href: string; key?: SalonNavKey; isNew
 
 const PASS_SUB: { label: string; href: string; key: SalonNavKey }[] = [
   { label: 'PASS設定', href: '/salon/pass/settings', key: 'settings' },
+  { label: 'CSV取り込み', href: '/salon/import', key: 'import' },
   { label: '導入効果', href: '/salon/pass/stats', key: 'stats' },
 ]
 
