@@ -10,9 +10,10 @@ import { PASS_OUTSIDE_MESSAGE, usePassUser } from '../../_lib/usePassUser'
 type View =
   | { kind: 'checking' }
   | { kind: 'form' }
-  | { kind: 'done'; balance: number }
+  | { kind: 'done'; balance: number; bonus: number }
   | { kind: 'not_found' }
   | { kind: 'token_invalid' }
+  | { kind: 'too_many' }
   | { kind: 'error' }
 
 const serif = 'var(--font-serif)'
@@ -40,15 +41,17 @@ const resultScreen = {
 } as const
 
 function toView(r: PassLinkResult): View {
-  if (r.linked) return { kind: 'done', balance: r.balance }
+  if (r.linked) return { kind: 'done', balance: r.balance, bonus: r.migration_points ?? 0 }
   if (r.reason === 'token_invalid') return { kind: 'token_invalid' }
+  if (r.reason === 'too_many') return { kind: 'too_many' }
+  if (r.reason === 'missing_params') return { kind: 'error' }
   return { kind: 'not_found' }
 }
 
 export default function PassLinkPage() {
   const user = usePassUser()
   const [view, setView] = useState<View>({ kind: 'checking' })
-  const [kana, setKana] = useState('')
+  const [name, setName] = useState('')
   const [digits, setDigits] = useState(['', '', '', ''])
   const [busy, setBusy] = useState(false)
   const digitRefs = useRef<(HTMLInputElement | null)[]>([])
@@ -74,13 +77,13 @@ export default function PassLinkPage() {
   }, [user.status, user.userId])
 
   const phone4 = digits.join('')
-  const canSubmit = kana.trim().length > 0 && /^\d{4}$/.test(phone4) && !busy
+  const canSubmit = name.trim().length > 0 && /^\d{4}$/.test(phone4) && !busy
 
   const submit = async () => {
     if (!canSubmit || user.status !== 'ready') return
     setBusy(true)
     try {
-      setView(toView(await linkPass(user.userId, { kana: kana.trim(), phone4 })))
+      setView(toView(await linkPass(user.userId, { name: name.trim(), phone4 })))
     } catch {
       setView({ kind: 'error' })
     } finally {
@@ -152,15 +155,16 @@ export default function PassLinkPage() {
               }}
             >
               <span style={{ fontSize: '16px', lineHeight: 1.7, textAlign: 'center' }}>
-                紙のスタンプ{view.balance}個を
-                <br />
-                ポイントに移行しました
+                いまのポイント
               </span>
-              <span style={{ fontFamily: serif, fontSize: '36px', color: T.goldDeep }}>+{view.balance}P</span>
+              <span style={{ fontFamily: serif, fontSize: '36px', color: T.goldDeep }}>{view.balance}P</span>
+              {view.bonus > 0 && (
+                <span style={{ fontSize: '14px', color: T.sub }}>紙カードからの移行特典 {view.bonus}P を含みます</span>
+              )}
             </div>
           )}
           <span style={{ fontSize: '15px', lineHeight: 1.7, color: T.sub, textAlign: 'center' }}>
-            次回からは、お会計のたびに自動でポイントが貯まります。
+            お会計のポイントは、数日以内にこの会員証へ入ります。
           </span>
           <PassNavLink href="/liff/home" style={{ ...primaryButton, marginTop: 'auto' }}>
             会員証を見る
@@ -170,19 +174,21 @@ export default function PassLinkPage() {
     )
   }
 
-  if (view.kind === 'not_found' || view.kind === 'token_invalid' || view.kind === 'error') {
+  if (view.kind === 'not_found' || view.kind === 'token_invalid' || view.kind === 'too_many' || view.kind === 'error') {
     const message =
       view.kind === 'not_found'
-        ? '入力内容は受け付けました。次回ご来店時にスタッフが確認します。紙のスタンプも、確認後にポイントへ移行します。'
+        ? '入力内容をお店に送りました。スタッフが確認すると、この会員証が使えるようになります。お急ぎのときは、ご来店時にスタッフへお声がけください。'
         : view.kind === 'token_invalid'
           ? 'QRの有効期限が切れています。お店でもう一度表示してもらってください。'
-          : '通信がうまくいきませんでした。時間をおいてもう一度お試しください。'
+          : view.kind === 'too_many'
+            ? '入力が続いたため、いったん止めています。ご来店時にスタッフへお声がけいただくか、明日もう一度お試しください。'
+            : '通信がうまくいきませんでした。時間をおいてもう一度お試しください。'
     const title =
       view.kind === 'not_found' ? (
         <>
-          会員情報が
+          お店で確認して
           <br />
-          見つかりませんでした
+          おつなぎします
         </>
       ) : view.kind === 'token_invalid' ? (
         <>
@@ -259,20 +265,21 @@ export default function PassLinkPage() {
       <PassHeader title="会員情報の連携" backHref="/liff/home" />
       <div style={{ padding: '24px 20px 32px', display: 'flex', flexDirection: 'column', gap: '22px', flex: 1 }}>
         <span style={{ fontSize: '16px', lineHeight: 1.75 }}>
-          お店に登録しているお名前と、電話番号の下4桁を入力してください。
+          ご予約のときのお名前と、電話番号の下4桁を入力してください。
         </span>
         <label style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <span style={{ fontSize: '15px', fontWeight: 700 }}>お名前（カナ）</span>
+          <span style={{ fontSize: '15px', fontWeight: 700 }}>お名前（漢字）</span>
           <input
-            value={kana}
-            onChange={(e) => setKana(e.target.value)}
-            placeholder="タナカ ハナコ"
-            autoComplete="off"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="田中 花子"
+            autoComplete="name"
+            maxLength={60}
             style={{
               minHeight: '56px',
               borderRadius: '12px',
               background: T.card,
-              border: `1.5px solid ${kana ? T.goldFrame : T.line}`,
+              border: `1.5px solid ${name ? T.goldFrame : T.line}`,
               padding: '0 16px',
               fontSize: '18px',
               color: T.text,

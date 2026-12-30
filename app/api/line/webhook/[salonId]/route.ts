@@ -14,7 +14,7 @@ async function replyMessage(replyToken: string, messages: any[], channelToken: s
   const payload = JSON.stringify({ replyToken, messages })
   return new Promise((resolve, reject) => {
     const options = {
-      hostname: 'api.line.biz',
+      hostname: 'api.line.me',
       path: '/v2/bot/message/reply',
       method: 'POST',
       headers: {
@@ -79,6 +79,7 @@ export async function POST(
 }
 
 async function handleEvent(event: any, salonId: string, channelToken: string) {
+  if ((event.type === 'follow' || event.type === 'message') && (await usesPass(salonId))) return
   if (event.type === 'follow') {
     await handleFollow(event, salonId, channelToken)
   } else if (event.type === 'message' && event.message.type === 'text') {
@@ -86,6 +87,17 @@ async function handleEvent(event: any, salonId: string, channelToken: string) {
   } else if (event.type === 'postback') {
     await handlePostback(event, salonId, channelToken)
   }
+}
+
+/** 予約をホットペッパーで受けるサロンか。会員証の登録画面でお客様をつなぐので、ここでは登録も自動返信もしない */
+async function usesPass(salonId: string): Promise<boolean> {
+  const { data, error } = await createAdminClient()
+    .from('pass_programs')
+    .select('enabled, reserve_url')
+    .eq('salon_id', salonId)
+    .maybeSingle()
+  // 確かめられないときは、誤った案内を送らない側に倒す
+  return !!error || !!(data?.enabled && data.reserve_url)
 }
 
 async function handleFollow(event: any, salonId: string, channelToken: string) {
@@ -111,7 +123,6 @@ async function handleFollow(event: any, salonId: string, channelToken: string) {
   const { error } = await supabase.from('customers').insert({
     salon_id: salonId,
     line_user_id: userId,
-    status: 'pending_registration',
   })
 
   if (error) {
@@ -161,7 +172,6 @@ async function handleMessage(event: any, salonId: string, channelToken: string) 
         salon_id: salonId,
         customer_id: customer.id,
         customer_name: customer.name,
-        customer_email: customer.email,
         line_user_id: userId,
         requested_datetime: timestamp.toISOString(),
         status: 'pending',

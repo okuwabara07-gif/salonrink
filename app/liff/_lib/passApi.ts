@@ -1,4 +1,5 @@
 // pass-liff のレスポンス契約。docs/pass/pass-liff-api.md と 1:1 で対応させること。
+import liff from '@line/liff'
 import { SR_FUNCTIONS_BASE } from './mycarteTypes'
 
 export const PASS_SALON_CODE = 'kirei-tsurumi'
@@ -61,8 +62,8 @@ export type PassLinked = {
 export type PassGet = PassUnlinked | PassLinked
 
 export type PassLinkResult =
-  | { ok: true; linked: true; method: 'token' | 'manual' | 'existing'; customer_id: string; balance: number }
-  | { ok: true; linked: false; reason: 'token_invalid' | 'not_found' | 'ambiguous' | 'missing_params' }
+  | { ok: true; linked: true; method: 'token' | 'manual' | 'existing'; customer_id?: string; balance: number; migration_points: number }
+  | { ok: true; linked: false; reason: 'token_invalid' | 'not_found' | 'ambiguous' | 'missing_params' | 'too_many' }
 
 export type PassMemoChoice = 'same' | 'brighter' | 'gray_concern' | 'photo'
 
@@ -74,11 +75,20 @@ export type PassMemoResult = {
 
 export type PassSetReserveResult = { ok: true } | { ok: false; reason: 'invalid_url' }
 
+/** 本人確認に使うLINEのアクセストークン。サーバー側でLINEに照会する */
+function lineToken(): string | null {
+  try {
+    return liff.getAccessToken()
+  } catch {
+    return null
+  }
+}
+
 async function callPass<T>(body: Record<string, unknown>): Promise<T> {
   const res = await fetch(`${SR_FUNCTIONS_BASE}/pass-liff`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ salon_code: PASS_SALON_CODE, ...body }),
+    body: JSON.stringify({ salon_code: PASS_SALON_CODE, line_access_token: lineToken(), ...body }),
   })
   const data: unknown = await res.json().catch(() => null)
   if (!res.ok || !data || typeof data !== 'object' || !('ok' in data)) {
@@ -94,7 +104,7 @@ export function fetchPass(lineUserId: string): Promise<PassGet> {
 
 export function linkPass(
   lineUserId: string,
-  params: { token: string } | { kana: string; phone4: string },
+  params: { token: string } | { name: string; phone4: string },
 ): Promise<PassLinkResult> {
   return callPass<PassLinkResult>({ action: 'link', line_user_id: lineUserId, ...params })
 }
