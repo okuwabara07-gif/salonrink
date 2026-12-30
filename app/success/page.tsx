@@ -67,7 +67,7 @@ export default function SuccessPage() {
         </p>
 
         <a
-          href="https://lin.ee/545fncvi"
+          href="https://lin.ee/UDNlEOAA"
           target="_blank"
           rel="noopener noreferrer"
           style={{

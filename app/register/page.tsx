@@ -118,7 +118,7 @@ function RegisterFormContent() {
                 メールをご確認のうえ、ログインしてください。
               </p>
               <div style={{display:'flex',flexDirection:'column',gap:12,marginBottom:24}}>
-                <a href="https://line.me/R/ti/p/@545fncvi" target="_blank" rel="noopener noreferrer" style={{display:'block',padding:'12px 20px',borderRadius:6,background:'#00B900',color:'#fff',textDecoration:'none',fontSize:13,fontFamily:'sans-serif',textAlign:'center',fontWeight:500}}>LINE公式アカウントと連携する →</a>
+                <a href="https://lin.ee/UDNlEOAA" target="_blank" rel="noopener noreferrer" style={{display:'block',padding:'12px 20px',borderRadius:6,background:'#00B900',color:'#fff',textDecoration:'none',fontSize:13,fontFamily:'sans-serif',textAlign:'center',fontWeight:500}}>LINE公式アカウントと連携する →</a>
                 <a href="/dashboard" style={{display:'block',padding:'12px 20px',borderRadius:6,background:'#1A1018',color:'#FAF6EE',textDecoration:'none',fontSize:13,fontFamily:'sans-serif',textAlign:'center',fontWeight:500}}>ダッシュボードへ →</a>
               </div>
               <p style={{fontSize:12,color:'#888',lineHeight:1.8,marginBottom:8}}>自動化・通知・AIは、ダッシュボードのプラン画面から追加できます。</p>
