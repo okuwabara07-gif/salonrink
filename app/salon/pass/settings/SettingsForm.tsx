@@ -226,6 +226,7 @@ export default function SettingsForm({ salonId, salonName }: { salonId: string; 
   return (
     <SalonShell active="settings" salonName={salonName}>
       <main style={{ minWidth: 0, padding: '30px', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+        <style>{'@media (max-width:820px){.pr-row{min-width:600px}}'}</style>
         <h1 style={{ margin: 0, fontSize: '36px', fontWeight: 900, lineHeight: 1.2 }}>PASS設定</h1>
         <span style={{ fontSize: '13px', color: C.weak }}>
           AIなどの有料プランは準備中。欲しい機能は
@@ -292,7 +293,7 @@ export default function SettingsForm({ salonId, salonName }: { salonId: string; 
                 SALON BOARDに0円・店内専用で登録したメニュー名と前方一致で判定
               </span>
             </div>
-            <div
+            <div className="pr-row"
               style={{
                 display: 'grid',
                 gridTemplateColumns: rewardCols,
@@ -309,7 +310,7 @@ export default function SettingsForm({ salonId, salonName }: { salonId: string; 
               <span>有効</span>
             </div>
             {rewards.map((r, i) => (
-              <div
+              <div className="pr-row"
                 key={r.id ?? `new-${i}`}
                 style={{ display: 'grid', gridTemplateColumns: rewardCols, gap: '12px', alignItems: 'center' }}
               >

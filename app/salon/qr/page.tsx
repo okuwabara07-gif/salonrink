@@ -59,7 +59,7 @@ export default async function SalonQrPage() {
             </ul>
           </section>
         </div>
-        <section style={{ ...card, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <section id="memo" style={{ ...card, display: 'flex', flexDirection: 'column', gap: 10, scrollMarginTop: 16 }}>
           <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>来店前メモ（新しい順）</h2>
           {!memos.data?.length && <p style={{ margin: 0, color: '#4A5565' }}>まだ届いていません。</p>}
           {(memos.data ?? []).map((m) => (

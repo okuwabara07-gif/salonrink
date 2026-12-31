@@ -91,6 +91,14 @@ const GRID_CSS = `
 @media (max-width:1439px){
   .pt-grid{grid-template-columns:76px minmax(0,1.5fr) minmax(0,1fr) 50px minmax(0,1.2fr) minmax(0,1.1fr) 92px 104px 64px}
 }
+@media (max-width:820px){
+  .pt-grid{grid-template-columns:78px minmax(0,1fr)}
+  .pt-grid.pt-head{display:none!important}
+  .pt-grid>:nth-child(4){flex-direction:row!important;gap:10px;border:0!important}
+  .pt-grid>:nth-child(n+5){grid-column:1/-1}
+  .pt-grid>:nth-child(3){grid-column:1/-1}
+  .pt-grid>:nth-child(4){grid-column:1/-1}
+}
 `
 
 function Pill({ chip, radius = '6px', lh = '22px', size = '12.5px' }: { chip: Chip; radius?: string; lh?: string; size?: string }) {
@@ -308,7 +316,7 @@ export default function TodayBoard({ salonId, salonName }: { salonId: string; sa
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: '16px' }}>
+        <div className="sr-stack" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: '16px' }}>
           <Kpi
             icon="users"
             bg="linear-gradient(120deg,#FFF6F6,#FDE6E6)"
@@ -400,7 +408,7 @@ export default function TodayBoard({ salonId, salonName }: { salonId: string; sa
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <div
-            className="pt-grid"
+            className="pt-grid pt-head"
             style={{
               display: 'grid',
               gap: '10px',
@@ -433,7 +441,7 @@ export default function TodayBoard({ salonId, salonName }: { salonId: string; sa
           ))}
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.5fr) repeat(3,minmax(0,1fr))', gap: '14px' }}>
+        <div className="sr-stack" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.5fr) repeat(3,minmax(0,1fr))', gap: '14px' }}>
           <div
             style={{
               background: '#fff',

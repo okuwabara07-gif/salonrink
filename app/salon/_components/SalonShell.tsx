@@ -129,6 +129,22 @@ const PASS_SUB: { label: string; href: string; key: SalonNavKey }[] = [
 const SHELL_CSS = `
 .sr-shell{grid-template-columns:250px minmax(0,1fr)}
 @media (max-width:1439px){.sr-shell{grid-template-columns:220px minmax(0,1fr)}}
+/* スマホ：横の一覧を上に置き、横に送れるようにする。各画面は inline の指定なので !important で上書き */
+@media (max-width:820px){
+  .sr-shell{display:block!important}
+  .sr-shell>aside{position:static!important;height:auto!important;padding:14px 0 0!important;gap:8px!important;border-right:0!important;border-bottom:1px solid #E3E9F1}
+  .sr-shell>aside>div{flex-direction:row!important;align-items:baseline;gap:10px!important;padding:0 16px!important}
+  .sr-shell>aside>div>span:first-child{font-size:26px!important}
+  .sr-shell>aside nav{flex-direction:row!important;overflow-x:auto;gap:6px!important;padding:4px 16px 12px;scrollbar-width:none}
+  .sr-shell>aside nav::-webkit-scrollbar{display:none}
+  .sr-shell>aside nav>div{flex-direction:row!important;flex:none}
+  .sr-shell>aside nav a{min-height:44px!important;padding:0 14px!important;font-size:14px!important;white-space:nowrap}
+  .sr-shell>main{padding:20px 16px 48px!important}
+  .sr-shell>main h1{font-size:26px!important}
+  .sr-shell>main [style*="repeat(4"],.sr-shell>main [style*="repeat(3"]:not([style*="gap: 10px"]){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  .sr-shell>main section{overflow-x:auto}
+  .sr-shell>main .sr-stack[style*="grid"][style]{grid-template-columns:minmax(0,1fr)!important}
+}
 `
 
 export function SalonShell({
