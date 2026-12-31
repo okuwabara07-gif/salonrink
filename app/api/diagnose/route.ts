@@ -29,16 +29,40 @@ function sanitizeText(text: string): string {
   return result;
 }
 
+// ログインなしで使えるため、AIの費用がふくらまないよう同じ接続元は1時間10回まで
+const hits = new Map<string, { count: number; resetAt: number }>();
+function overLimit(ip: string): boolean {
+  const now = Date.now();
+  const e = hits.get(ip);
+  if (!e || e.resetAt < now) {
+    if (hits.size > 5000) hits.clear();
+    hits.set(ip, { count: 1, resetAt: now + 3600e3 });
+    return false;
+  }
+  return ++e.count > 10;
+}
+
 export async function POST(req: NextRequest) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return NextResponse.json({ error: "no key" }, { status: 500 });
 
-  const a = await req.json();
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  if (overLimit(ip)) {
+    return NextResponse.json({ error: "診断の回数が上限に達しました。時間をおいてお試しください。" }, { status: 429 });
+  }
+
+  const raw = await req.json().catch(() => ({}));
+  const short = (v: unknown) => (typeof v === "string" ? v.slice(0, 60) : "");
+  const a = {
+    concerns: Array.isArray(raw?.concerns) ? raw.concerns.slice(0, 6).map(short) : [],
+    hairType: short(raw?.hairType),
+    desired: short(raw?.desired),
+  };
 
   // ヘアマイカルテ診断プロンプト（薬機法配慮）
   // 日本語悩みタグに合わせた診断出力
   const prompt = `あなたはヘアケア専門家です。以下の入力に基づき、髪の状態と今後のケアの方向を提案します。
-入力: 悩み=${a.concerns?.join(", ") || ""} 髪質=${a.hairType || ""} なりたい印象=${a.desired || ""}
+入力: 悩み=${a.concerns.join(", ")} 髪質=${a.hairType || ""} なりたい印象=${a.desired || ""}
 
 禁止語: ${BANNED.join("、")}。表現は「目安」「※イメージ」「個人差があります」で統一。
 ※本診断は医療行為ではなく、効果を保証するものではありません。

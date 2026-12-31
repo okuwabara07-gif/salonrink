@@ -1311,40 +1311,23 @@ export default function DashboardPage() {
             </div>
             <div className="card">
               <div className="plan-grid">
-                {/* Light プラン */}
-                <div className={`plan-opt ${subscription?.plan === 'light' ? 'cur' : ''}`}>
-                  {subscription?.plan === 'light' && <span className="b">現在</span>}
-                  <strong>Light</strong>
-                  <div className="pr">
-                    ¥1,980
-                    <small>/月</small>
-                  </div>
-                  <p>ソロオーナー向け</p>
+                <div className={`plan-opt ${(salon?.plan ?? 'free') === 'free' ? 'cur' : ''}`}>
+                  {(salon?.plan ?? 'free') === 'free' && <span className="b">現在</span>}
+                  <strong>PASS</strong>
+                  <div className="pr">0円</div>
+                  <p>会員証・髪の記録・来店前メモ・当日の来店一覧</p>
                 </div>
-
-                {/* Standard プラン */}
-                <div className={`plan-opt ${subscription?.plan === 'standard' ? 'cur' : ''}`}>
-                  {subscription?.plan === 'standard' && <span className="b">現在</span>}
-                  <strong>Standard</strong>
+                <div className={`plan-opt ${salon?.plan === 'medium' ? 'cur' : ''}`}>
+                  {salon?.plan === 'medium' && <span className="b">現在</span>}
+                  <strong>まるごと</strong>
                   <div className="pr">
-                    ¥2,980
+                    980円
                     <small>/月</small>
                   </div>
-                  <p>2〜5名のサロン向け</p>
-                </div>
-
-                {/* Professional プラン */}
-                <div className={`plan-opt ${subscription?.plan === 'professional' ? 'cur' : ''}`}>
-                  {subscription?.plan === 'professional' && <span className="b">現在</span>}
-                  <strong>Professional</strong>
-                  <div className="pr">
-                    ¥4,980
-                    <small>/月</small>
-                  </div>
-                  <p>6名以上のサロン向け</p>
+                  <p>準備中（受付開始前）</p>
                 </div>
               </div>
-              <p className="note">税込・初期費用0円。プラン変更は次回請求から適用されます。</p>
+              <p className="note">税込・初期費用0円。</p>
             </div>
 
             {/* サブスクリプション状態 */}

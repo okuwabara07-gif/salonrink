@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getCommunicationScriptPrompt } from '@/lib/ai/prompts';
 import { callClaude, parseJsonResponse } from '@/lib/ai/claude-client';
 import { checkAIUsageLimit, recordAIUsage } from '@/lib/ai/usage-tracker';
+import { requireSalonOwner } from '@/lib/ai/require-salon-owner';
 import type { Karte } from '@/lib/ai/prompts';
 
 export async function POST(request: NextRequest) {
@@ -26,6 +27,9 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+
+    const denied = await requireSalonOwner(salon_id)
+    if (denied) return denied
 
     // AI 使用量チェック
     const usageStatus = await checkAIUsageLimit(salon_id)

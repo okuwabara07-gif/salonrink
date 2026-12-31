@@ -122,7 +122,8 @@ export async function recordAIUsage(
   inputTokens: number,
   outputTokens: number
 ): Promise<void> {
-  const supabase = await createClient()
+  // 利用回数はお店側から書き換えられないよう、サーバーの権限で記録する
+  const supabase = createAdminClient()
   const yearMonth = new Date().toISOString().slice(0, 7)
   const totalTokens = inputTokens + outputTokens
 

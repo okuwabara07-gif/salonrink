@@ -1,5 +1,6 @@
 import { getStripe } from '@/lib/stripe'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { applyCheckout, applySubscriptionChange } from '@/lib/billing/salon-subscription'
 
 export const dynamic = 'force-dynamic'
 
@@ -88,105 +89,18 @@ export async function POST(req: Request) {
           break
         }
         // ===== ここから既存のサブスク処理 =====
-        const userId = session.client_reference_id
-        const customerId = session.customer
-        const subscriptionId = session.subscription
-        // plan: Stripe内部名 (basic/small/medium/free)
-        // Stripe Checkout Session作成時に subscription_data.metadata に保存される
-        // lib/plans.ts を参照してLP表記等と対応確認
-        const plan = session.metadata?.plan || 'basic'
-
-        if (!userId || !customerId || !subscriptionId) {
-          console.warn('Incomplete session data:', {
-            userId,
-            customerId,
-            subscriptionId,
-          })
-          break
-        }
-
-        const subscription = (await stripe.subscriptions.retrieve(
-          subscriptionId as string
-        )) as any
-
-        const periodEnd = subscription.items?.data?.[0]?.current_period_end || subscription.current_period_end
-        await supabase.from('subscriptions').upsert({
-          user_id: userId,
-          stripe_customer_id: customerId,
-          stripe_subscription_id: subscriptionId,
-          status: subscription.status,
-          trial_ends_at: subscription.trial_end
-            ? new Date(subscription.trial_end * 1000).toISOString()
-            : null,
-          current_period_end: new Date(
-            periodEnd * 1000
-          ).toISOString(),
-          plan,
-        })
-
-        // Phase2: salons.plan を canonical スラッグで同期
-        // (枠判定 lib/ai/usage-tracker は salons.plan を参照するため必須)
-        const { error: salonPlanError } = await supabase
-          .from('salons')
-          .update({ plan })
-          .eq('owner_user_id', userId)
-        if (salonPlanError) {
-          console.error('salons.plan sync failed (checkout.completed):', salonPlanError, { userId, plan })
-        }
+        // お客様向けの課金（metadata.plan なし）は Supabase 側の stripe-webhook が担当
+        if (!session.subscription || !session.metadata?.plan) break
+        const subscription = (await stripe.subscriptions.retrieve(session.subscription as string)) as any
+        await applyCheckout(supabase, session, subscription)
         break
       }
 
-      case 'customer.subscription.updated': {
-        const subscription = event.data.object as any
-        const customerId = subscription.customer
-        const status = subscription.status
-
-        const { data: sub } = await supabase
-          .from('subscriptions')
-          .select('id')
-          .eq('stripe_customer_id', customerId)
-          .maybeSingle()
-
-        if (sub) {
-          const periodEnd = subscription.items?.data?.[0]?.current_period_end || subscription.current_period_end
-          await supabase
-            .from('subscriptions')
-            .update({
-              status,
-              current_period_end: new Date(
-                periodEnd * 1000
-              ).toISOString(),
-              cancel_at_period_end: subscription.cancel_at_period_end,
-            })
-            .eq('id', sub.id)
-        }
-        break
-      }
-
+      case 'customer.subscription.updated':
       case 'customer.subscription.deleted': {
-        const subscription = event.data.object as any
-        const customerId = subscription.customer
-
-        await supabase
-          .from('subscriptions')
-          .update({ status: 'canceled' })
-          .eq('stripe_customer_id', customerId)
-
-        // Phase2: 解約時は salons.plan を free に戻す (customer -> user_id -> salon)
-        const { data: canceledSub } = await supabase
-          .from('subscriptions')
-          .select('user_id')
-          .eq('stripe_customer_id', customerId)
-          .maybeSingle()
-        if (canceledSub?.user_id) {
-          const { error: salonResetError } = await supabase
-            .from('salons')
-            .update({ plan: 'free' })
-            .eq('owner_user_id', canceledSub.user_id)
-          if (salonResetError) {
-            console.error('salons.plan reset failed (subscription.deleted):', salonResetError, { customerId })
-          }
-        }
+        // 知らせは順番が前後して届くことがあるので、必ず最新の状態を取り直す
+        const subscription = (await stripe.subscriptions.retrieve((event.data.object as any).id)) as any
+        await applySubscriptionChange(supabase, subscription)
         break
       }
 

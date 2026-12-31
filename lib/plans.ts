@@ -2,10 +2,10 @@
  * SalonRink プラン定義・マッピング(単一の真実のソース / Phase2 canonical)
  *
  * 識別子は Stripeスラッグ basic/small/medium/free に統一。
- * - displayName  : 顧客UI/LP表記 = Light / Standard / Premium
+ * - displayName  : 顧客UI/LP表記。2026-12-31から販売するのは「まるごと」(medium)だけ。Light / Standard は旧プラン
  * - stripeId     : Stripe内部名(price ID 環境変数キー) basic/small/medium/free
  * - dbValue      : salons.plan / subscriptions.plan ( = stripeId に統一 )
- * - price        : 月額(税込) LP整合 1980 / 2980 / 4580
+ * - price        : 月額(税込)
  * - aiQuota      : 月次AI生成上限(全api_type合計のハードキャップ)
  *
  * 旧DB値(freelance/standard/pro)は getPlanByDbValue でレガシー解決のみ対応。
@@ -32,21 +32,22 @@ export const PLANS = {
     aiQuota: 600,
   },
   PRO: {
-    displayName: 'Premium',
+    displayName: 'まるごと',
     stripeId: 'medium',
     dbValue: 'medium',
-    price: 4580,
+    price: 980,
     currency: '¥',
-    description: 'HPB同期・中〜大規模向け',
-    aiQuota: 2000,
+    description: '通知もAIも全部入り',
+    // 月980円で赤字にならない上限（1回の目安は約1円）
+    aiQuota: 300,
   },
   FREE: {
-    displayName: 'トライアル / 招待',
+    displayName: 'PASS',
     stripeId: 'free',
     dbValue: 'free',
     price: 0,
     currency: '¥',
-    description: '14日間トライアル・招待コード利用時',
+    description: '会員証・髪の記録・来店前メモ・当日の来店一覧',
     aiQuota: 50,
   },
 } as const
