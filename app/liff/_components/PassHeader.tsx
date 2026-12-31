@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import PassNavLink from './PassNavLink'
 import { PASS_TOKENS as T } from './PassCard'
 
-export function PassHeader({ title, backHref }: { title: string; backHref: string }) {
+export function PassHeader({ title, backHref }: { title: string; backHref?: string }) {
   return (
     <div
       style={{
@@ -16,7 +16,7 @@ export function PassHeader({ title, backHref }: { title: string; backHref: strin
         flex: 'none',
       }}
     >
-      <PassNavLink
+      {backHref && <PassNavLink
         href={backHref}
         style={{
           width: '44px',
@@ -29,7 +29,7 @@ export function PassHeader({ title, backHref }: { title: string; backHref: strin
         }}
       >
         <span aria-label="戻る">‹</span>
-      </PassNavLink>
+      </PassNavLink>}
       <span
         style={{
           flex: 1,
@@ -37,7 +37,7 @@ export function PassHeader({ title, backHref }: { title: string; backHref: strin
           fontFamily: 'var(--font-serif)',
           fontSize: '17px',
           fontWeight: 500,
-          marginRight: '44px',
+          marginRight: backHref ? '44px' : 0,
         }}
       >
         {title}

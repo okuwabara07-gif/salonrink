@@ -1,11 +1,12 @@
 'use client'
 
-import type { MouseEvent, ReactNode } from 'react'
+import { useSyncExternalStore, type MouseEvent, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { withLiffEnv } from '../_lib/liffEnv'
+import { isPassLinkedHere } from '../_lib/passApi'
 
-export type LiffTabKey = 'home' | 'records' | 'karte' | 'salon'
+export type LiffTabKey = 'home' | 'pass' | 'karte' | 'records'
 
 const ICON_PROPS = {
   width: 24,
@@ -38,24 +39,28 @@ const ICONS: Record<LiffTabKey, ReactNode> = {
       <path d="M8.5 9h7M8.5 12.7h7M8.5 16.4h4.5" />
     </svg>
   ),
-  salon: (
+  pass: (
     <svg {...ICON_PROPS}>
-      <circle cx="6.3" cy="6.3" r="2.6" />
-      <circle cx="6.3" cy="17.7" r="2.6" />
-      <path d="M20.5 4 8.6 15.9M14.7 14.6l5.8 5.4M8.6 8.1l3.6 3.7" />
+      <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+      <path d="M3 9.8h18M6.5 14.5h5" />
     </svg>
   ),
 }
 
 const TABS: { key: LiffTabKey; label: string; color: string; href: string }[] = [
   { key: 'home', label: 'ホーム', color: '#B08654', href: '/liff/home' },
-  { key: 'records', label: 'きろく', color: '#7E9A6F', href: '/liff/records' },
+  { key: 'pass', label: '会員証', color: '#8A6B2E', href: '/liff/pass' },
   { key: 'karte', label: 'マイカルテ', color: '#A8705C', href: '/liff/karte' },
-  { key: 'salon', label: 'サロン', color: '#6E86A8', href: '/liff/salon' },
+  { key: 'records', label: 'きろく', color: '#7E9A6F', href: '/liff/records' },
 ]
+
+const noSubscribe = () => () => {}
 
 export default function LiffTabBar({ active }: { active: LiffTabKey }) {
   const router = useRouter()
+  // 会員証は、お店と連携した人にだけ出す
+  const linked = useSyncExternalStore(noSubscribe, isPassLinkedHere, () => false)
+  const tabs = TABS.filter((t) => t.key !== 'pass' || linked || active === 'pass')
 
   // ?liffenv=review|dev で開かれている審査導線を、画面遷移で落とさない。
   // useSearchParams は静的プリレンダを外すため、クリック時に読む。
@@ -78,7 +83,7 @@ export default function LiffTabBar({ active }: { active: LiffTabKey }) {
         boxShadow: '0 -2px 8px rgba(46,42,36,.05)',
       }}
     >
-      {TABS.map((tab) => {
+      {tabs.map((tab) => {
         const isActive = tab.key === active
         return (
           <Link
@@ -97,7 +102,7 @@ export default function LiffTabBar({ active }: { active: LiffTabKey }) {
               padding: '9px 0 10px',
               textDecoration: 'none',
               position: 'relative',
-              color: isActive ? tab.color : '#B9B0A2',
+              color: isActive ? tab.color : '#8F8577',
             }}
           >
             {isActive && (
@@ -128,11 +133,11 @@ export default function LiffTabBar({ active }: { active: LiffTabKey }) {
             </span>
             <span
               style={{
-                fontSize: '11px',
+                fontSize: '12px',
                 lineHeight: 1,
                 fontWeight: isActive ? 700 : 500,
                 letterSpacing: '.02em',
-                color: isActive ? tab.color : '#A2988A',
+                color: isActive ? tab.color : '#7A7266',
               }}
             >
               {tab.label}

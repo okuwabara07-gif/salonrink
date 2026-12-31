@@ -166,7 +166,7 @@ export default function PassLinkPage() {
           <span style={{ fontSize: '15px', lineHeight: 1.7, color: T.sub, textAlign: 'center' }}>
             お会計のポイントは、数日以内にこの会員証へ入ります。
           </span>
-          <PassNavLink href="/liff/home" style={{ ...primaryButton, marginTop: 'auto' }}>
+          <PassNavLink href="/liff/pass" style={{ ...primaryButton, marginTop: 'auto' }}>
             会員証を見る
           </PassNavLink>
         </div>

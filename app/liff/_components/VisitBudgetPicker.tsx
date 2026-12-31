@@ -13,8 +13,8 @@ const FN_UPSERT = 'https://fmpmgilgvvfezursmyic.supabase.co/functions/v1/upsert-
 const BUDGETS = ['〜¥5,000', '〜¥10,000', '〜¥15,000', '¥15,000以上'];
 
 const card: CSSProperties = { background: '#fff', borderRadius: 18, padding: 17, display: 'flex', flexDirection: 'column', gap: 12, boxShadow: '0 1px 0 #E5DDCF' };
-const heading: CSSProperties = { fontFamily: "'Shippori Mincho',serif", fontSize: 14, fontWeight: 500, color: '#2E2A24' };
-const chipOff: CSSProperties = { border: '1px solid #E5DDCF', borderRadius: 99, padding: '8px 14px', fontSize: 11.5, cursor: 'pointer', background: 'none', color: '#2E2A24', font: 'inherit' };
+const heading: CSSProperties = { fontFamily: "'Shippori Mincho',serif", fontSize: 18, fontWeight: 500, color: '#2E2A24' };
+const chipOff: CSSProperties = { border: '1px solid #E5DDCF', borderRadius: 99, padding: '11px 16px', fontSize: 16, cursor: 'pointer', background: 'none', color: '#2E2A24', fontFamily: 'inherit' };
 const chipOn: CSSProperties = { ...chipOff, border: '1px solid #A98D4B', background: '#EFE8DA', color: '#8A7A5F', fontWeight: 500 };
 
 export default function VisitBudgetPicker({ lineUserId, initialBudget, initialStayLimit }: {
@@ -65,7 +65,7 @@ export default function VisitBudgetPicker({ lineUserId, initialBudget, initialSt
     <section style={card}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={heading}>予算の目安・滞在できる時間</span>
-        <span style={{ fontSize: 10.5, lineHeight: 1.7, color: '#A2988A' }}>先に伝えておくと、当日の施術範囲を調整してもらえます（任意）</span>
+        <span style={{ fontSize: 14, lineHeight: 1.7, color: '#6F675B' }}>先に伝えておくと、当日の施術範囲を調整してもらえます（任意）</span>
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
@@ -87,7 +87,7 @@ export default function VisitBudgetPicker({ lineUserId, initialBudget, initialSt
         </label>
       </div>
 
-      {msg && <span style={{ fontSize: 10.5, color: '#A8705C', textAlign: 'center' }}>{msg}</span>}
+      {msg && <span style={{ fontSize: 14, color: '#A8705C', textAlign: 'center' }}>{msg}</span>}
     </section>
   );
 }
