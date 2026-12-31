@@ -10,6 +10,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
+import { aiGateUrl } from '@/lib/ai/gate'
 
 interface SNSPost {
   type: string
@@ -88,7 +89,7 @@ function validateCronSecret(request: NextRequest): boolean {
 // ───── Helper: Claude Haiku で投稿案生成 ─────
 
 async function generateSNSPosts(theme: string): Promise<GeneratedPosts> {
-  const client = new Anthropic()
+  const client = new Anthropic({ baseURL: aiGateUrl('sr-sns') })
 
   const systemPrompt = `あなたはフリーランス美容師・個人サロン経営者向けに SalonRink を訴求する SNS 担当です。
 ターゲット: LINE 公式アカウントで顧客管理しているが「客離れ」に悩んでいる層。

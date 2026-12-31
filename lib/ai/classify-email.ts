@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
+import { aiGateUrl } from '@/lib/ai/gate'
 
 const classifyPrompt = `あなたは美容業界向けSaaS「SalonRink」のメール返信を分類するAIです。
 以下のメール本文を分類してください。
@@ -37,7 +38,7 @@ export async function classifyEmail(body: string): Promise<ClassificationResult 
     return null
   }
 
-  const anthropic = new Anthropic({ apiKey })
+  const anthropic = new Anthropic({ baseURL: aiGateUrl('sr-classify'), apiKey })
 
   try {
     const response = await anthropic.messages.create({

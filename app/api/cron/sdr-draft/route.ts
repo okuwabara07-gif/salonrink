@@ -18,6 +18,7 @@
 
 import { createAdminClient } from '@/lib/supabase/admin'
 import { Anthropic } from '@anthropic-ai/sdk'
+import { aiGateUrl } from '@/lib/ai/gate'
 import type { SalonProspect, AgentConfig, SdrDraftResult, OutboundEmailPayload } from '@/lib/types/agent'
 
 const MODEL = 'claude-haiku-4-5-20251001'
@@ -49,7 +50,7 @@ function containsProhibited(text: string): boolean {
 
 async function generateSdrDraft(prospect: SalonProspect): Promise<string | null> {
   try {
-    const client = new Anthropic()
+    const client = new Anthropic({ baseURL: aiGateUrl('sr-sdr') })
 
     const prompt = `以下のサロンへの営業メールドラフトを生成してください。
 

@@ -1,3 +1,4 @@
+import { aiGateUrl } from "@/lib/ai/gate";
 import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -78,7 +79,7 @@ JSON形式で以下のみ出力:
   "homecare": "自宅ケアのポイント（50字程度）"
 }`;
 
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
+  const r = await fetch(`${aiGateUrl("sr-diagnose")}/v1/messages`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
