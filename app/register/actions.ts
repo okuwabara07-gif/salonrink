@@ -25,19 +25,16 @@ export type RegisterResult =
   | { ok: false; message: string }
 
 export async function registerSalon(input: RegisterInput): Promise<RegisterResult> {
-  // メールとオーナーIDは、送られてきた値ではなくログイン中の本人のものを使う
-  const session = await createClient()
-  const { data: { user } } = await session.auth.getUser()
-  if (!user?.email) return { ok: false, message: 'メールの確認が終わっていません。届いたメールのリンクから開き直してください。' }
+  // 本人確認はログイン情報で行う（送られてきた email / ownerUserId / plan は信用しない）
+  const { data: { user } } = await (await createClient()).auth.getUser()
+  if (!user?.email) return { ok: false, message: 'ログインリンクからもう一度お進みください' }
   const email = user.email.trim().toLowerCase()
   if (!email || !input.salonName.trim() || !input.ownerName.trim()) {
     return { ok: false, message: '必須項目が未入力です' }
   }
 
   const admin = createAdminClient()
-  // 登録はすべて0円。有料プランは決済が済んだ通知でだけ付ける（送られてきた値では決めない）
-  const plan = 'free'
-  const isFreeplan = true
+  const isFreeplan = true // 登録はすべて PASS（0円）。有料は決済の完了後に切り替わる
 
   // 既存の pending salon があれば再利用（同じメールでの再登録）
   const { data: existing } = await admin
@@ -61,7 +58,7 @@ export async function registerSalon(input: RegisterInput): Promise<RegisterResul
     owner_name: input.ownerName,
     phone: input.phone || null,
     email,
-    plan,
+    plan: 'free',
     status: isFreeplan ? 'active' : 'pending',
     trial_ends_at: isFreeplan ? null : undefined,
     owner_user_id: user.id,

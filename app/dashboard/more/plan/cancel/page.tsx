@@ -13,10 +13,10 @@ interface Salon {
 }
 
 const PLANS: Record<string, string> = {
-  basic: 'フリーランス',
-  small: 'スタンダード',
-  medium: 'プロ',
-  free: 'フリープラン',
+  basic: 'Light（旧プラン）',
+  small: 'Standard（旧プラン）',
+  medium: 'まるごと',
+  free: 'PASS',
 }
 
 const CANCELLATION_REASONS = [

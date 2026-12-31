@@ -11,21 +11,15 @@ interface Subscription {
   cancel_at_period_end: boolean
 }
 
-// Phase2 canonical: lib/plans.ts を単一ソースに参照。large は廃止 (LP3プラン)。
-const PLANS = [
-  { id: CANON.FREELANCE.stripeId, name: CANON.FREELANCE.displayName, price: CANON.FREELANCE.price, priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_BASIC || '', description: CANON.FREELANCE.description },
-  { id: CANON.STANDARD.stripeId, name: CANON.STANDARD.displayName, price: CANON.STANDARD.price, priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_SMALL || '', description: CANON.STANDARD.description },
-  { id: CANON.PRO.stripeId, name: CANON.PRO.displayName, price: CANON.PRO.price, priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_MEDIUM || '', description: CANON.PRO.description },
-]
+// 新しく申し込めるのは「まるごと」だけ。旧プランは契約中の表示にのみ使う
+const SELLABLE = CANON.PRO
+const PLANS = [CANON.FREELANCE, CANON.STANDARD, CANON.PRO].map(p => ({ id: p.stripeId, name: p.displayName, price: p.price }))
 
-const FREE_PLAN = { id: CANON.FREE.stripeId, name: CANON.FREE.displayName, price: CANON.FREE.price, priceId: '', description: CANON.FREE.description }
+const FREE_PLAN = { id: CANON.FREE.stripeId, name: CANON.FREE.displayName, price: CANON.FREE.price }
 
 export default function PlanPage() {
   const router = useRouter()
-  const [salonId, setSalonId] = useState<string | null>(null)
-  const [userId, setUserId] = useState<string | null>(null)
   const [currentPlan, setCurrentPlan] = useState<string>('free')
-  const [selectedPlan, setSelectedPlan] = useState<string>('free')
   const [subscription, setSubscription] = useState<Subscription | null>(null)
   const [loading, setLoading] = useState(true)
   const [updating, setUpdating] = useState(false)
@@ -37,7 +31,6 @@ export default function PlanPage() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
 
-      setUserId(user.id)
 
       // サロン情報取得
       const { data: salon } = await supabase
@@ -51,9 +44,7 @@ export default function PlanPage() {
         return
       }
 
-      setSalonId(salon.id)
       setCurrentPlan(salon.plan || 'free')
-      setSelectedPlan(salon.plan || 'free')
 
       // サブスクリプション情報取得
       const { data: subData } = await supabase
@@ -72,67 +63,26 @@ export default function PlanPage() {
     loadData()
   }, [])
 
-  const handlePlanChange = async () => {
-    if (selectedPlan === currentPlan) {
-      setMessage({ ok: false, text: '同じプランが選択されています' })
-      return
-    }
-
-    const selectedPlanData = PLANS.find(p => p.id === selectedPlan)
-    if (!selectedPlanData) {
-      setMessage({ ok: false, text: 'プランが見つかりません' })
-      return
-    }
-
-    if (!selectedPlanData.priceId && selectedPlan !== 'free') {
-      setMessage({ ok: false, text: 'このプランは現在利用できません' })
-      return
-    }
-
-    if (selectedPlan === 'free') {
-      // フリープランへの切り替え
-      setMessage({ ok: true, text: 'フリープランにダウングレードします。サポートにお問い合わせください。' })
-      return
-    }
-
-    // Stripe Checkout へリダイレクト
+  const handleApply = async () => {
+    setUpdating(true)
     try {
-      const response = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          plan: selectedPlan,
-        }),
-      })
-
+      const response = await fetch('/api/checkout', { method: 'POST' })
       const data = await response.json()
-
-      if (!response.ok) {
-        setMessage({ ok: false, text: data.error || 'プラン変更に失敗しました' })
-        return
-      }
-
       if (data.url) {
         window.location.href = data.url
+        return
       }
-    } catch (error) {
-      console.error('Checkout error:', error)
+      setMessage({ ok: false, text: data.error || '申し込み画面を開けませんでした' })
+    } catch {
       setMessage({ ok: false, text: 'エラーが発生しました' })
     }
+    setUpdating(false)
   }
 
   const handleOpenPortal = async () => {
-    if (!userId) {
-      setMessage({ ok: false, text: 'ユーザー情報が見つかりません' })
-      return
-    }
-
     try {
       const response = await fetch('/api/customer-portal', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
       })
 
       const data = await response.json()
@@ -235,7 +185,7 @@ export default function PlanPage() {
               </p>
             </div>
 
-            {subscription && (
+            {subscription && currentPlan !== 'free' && (
               <div style={{ marginTop: 24, paddingTop: 24, borderTop: '1px solid #E0D8D0' }}>
                 {subscription.cancel_at_period_end ? (
                   <>
@@ -306,88 +256,40 @@ export default function PlanPage() {
         )}
       </div>
 
-      {/* セクション2：プラン変更 */}
-      <div style={{
-        background: '#fff',
-        borderRadius: 16,
-        padding: 32,
-        boxShadow: '0 2px 20px rgba(0,0,0,0.06)',
-        marginBottom: 24,
-      }}>
-        <h2 style={{ fontSize: 18, fontWeight: 500, color: '#1A1018', marginBottom: 24 }}>
-          プラン変更
-        </h2>
-
-        <div style={{ display: 'grid', gap: 16, marginBottom: 24 }}>
-          {PLANS.map(plan => (
-            <label
-              key={plan.id}
-              style={{
-                padding: 16,
-                borderRadius: 12,
-                border: selectedPlan === plan.id ? '2px solid #1A1018' : '1px solid #E0D8D0',
-                background: selectedPlan === plan.id ? '#F5F1EC' : '#fff',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                display: 'flex',
-                gap: 12,
-                alignItems: 'start',
-              }}
-            >
-              <input
-                type="radio"
-                name="plan"
-                value={plan.id}
-                checked={selectedPlan === plan.id}
-                onChange={(e) => setSelectedPlan(e.target.value)}
-                style={{ marginTop: 4, cursor: 'pointer' }}
-              />
-              <div style={{ flex: 1 }}>
-                <p style={{ fontSize: 14, fontWeight: 500, color: '#1A1018', margin: '0 0 4px 0' }}>
-                  {plan.name}
-                </p>
-                <p style={{ fontSize: 12, color: '#888', margin: '0 0 8px 0' }}>
-                  {plan.description}
-                </p>
-                <p style={{ fontSize: 18, fontWeight: 500, color: '#1A1018', margin: 0 }}>
-                  {`¥${plan.price.toLocaleString()}/月`}
-                </p>
-              </div>
-              {plan.id === currentPlan && (
-                <span style={{
-                  background: '#2E7D32',
-                  color: '#fff',
-                  padding: '4px 8px',
-                  borderRadius: 6,
-                  fontSize: 11,
-                  fontWeight: 500,
-                }}>
-                  現在
-                </span>
-              )}
-            </label>
-          ))}
+      {/* セクション2：まるごとの申し込み */}
+      {currentPlan === 'free' && (
+        <div style={{
+          background: '#fff',
+          borderRadius: 16,
+          padding: 32,
+          boxShadow: '0 2px 20px rgba(0,0,0,0.06)',
+          marginBottom: 24,
+        }}>
+          <h2 style={{ fontSize: 18, fontWeight: 500, color: '#1A1018', margin: '0 0 8px 0' }}>
+            {SELLABLE.displayName}　月{SELLABLE.price.toLocaleString()}円（税込）
+          </h2>
+          <p style={{ fontSize: 13, color: '#666', lineHeight: 1.8, margin: '0 0 20px 0' }}>
+            {SELLABLE.description}。申込日に初回分を決済し、以後毎月自動で更新します。いつでも解約できます。
+          </p>
+          <button
+            onClick={handleApply}
+            disabled={updating}
+            style={{
+              width: '100%',
+              padding: '14px',
+              borderRadius: 10,
+              border: 'none',
+              background: updating ? '#E0D8D0' : '#1A1018',
+              color: updating ? '#999' : '#FAF6EE',
+              fontSize: 14,
+              fontWeight: 500,
+              cursor: updating ? 'not-allowed' : 'pointer',
+            }}
+          >
+            {updating ? '処理中...' : '申し込む'}
+          </button>
         </div>
-
-        <button
-          onClick={handlePlanChange}
-          disabled={updating || selectedPlan === currentPlan}
-          style={{
-            width: '100%',
-            padding: '14px',
-            borderRadius: 10,
-            border: 'none',
-            background: (updating || selectedPlan === currentPlan) ? '#E0D8D0' : '#1A1018',
-            color: (updating || selectedPlan === currentPlan) ? '#999' : '#FAF6EE',
-            fontSize: 14,
-            fontWeight: 500,
-            cursor: (updating || selectedPlan === currentPlan) ? 'not-allowed' : 'pointer',
-            transition: 'all 0.2s ease',
-          }}
-        >
-          {updating ? '処理中...' : 'プランを変更する'}
-        </button>
-      </div>
+      )}
 
       {/* セクション3：月額合計 */}
       {currentPlanData && (

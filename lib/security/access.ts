@@ -23,16 +23,6 @@ export async function requireAdmin() {
   return auth
 }
 
-/** そのサロンのオーナーだけ */
-export async function requireSalonOwner(salonId: unknown) {
-  const auth = await requireUser()
-  if (!auth.ok) return auth
-  if (typeof salonId !== 'string' || !salonId) return deny(400, 'salon_id required')
-  const { data } = await auth.supabase.from('salons').select('id').eq('id', salonId).eq('owner_user_id', auth.user.id).maybeSingle()
-  if (!data) return deny(403, 'Forbidden')
-  return auth
-}
-
 /** 合言葉の照合。未設定・短すぎる合言葉では通さない */
 export function secretMatches(given: string | null | undefined, expected: string | null | undefined): boolean {
   const a = Buffer.from(given ?? '')

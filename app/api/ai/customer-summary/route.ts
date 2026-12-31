@@ -5,10 +5,10 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
-import { requireSalonOwner } from '@/lib/security/access';
 import { getCustomerSummaryPrompt } from '@/lib/ai/prompts';
 import { callClaude, parseJsonResponse } from '@/lib/ai/claude-client';
 import { checkAIUsageLimit, recordAIUsage } from '@/lib/ai/usage-tracker';
+import { requireSalonOwner } from '@/lib/ai/require-salon-owner';
 import type { Karte } from '@/lib/ai/prompts';
 
 export async function POST(request: NextRequest) {
@@ -28,11 +28,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // AI 使用量チェック
-    // ログイン中のオーナー本人のサロンだけ
-    const access = await requireSalonOwner(salon_id)
-    if (!access.ok) return access.response
+    const denied = await requireSalonOwner(salon_id)
+    if (denied) return denied
 
+    // AI 使用量チェック
     const usageStatus = await checkAIUsageLimit(salon_id)
     if (!usageStatus.allowed) {
       return NextResponse.json(
@@ -67,7 +66,6 @@ export async function POST(request: NextRequest) {
       .from('customers')
       .select('name')
       .eq('id', customer_id)
-      .eq('salon_id', salon_id)
       .single();
 
     if (customerError || !customer) {
