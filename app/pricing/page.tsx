@@ -88,8 +88,8 @@ export default function PricingPage() {
       {/* ページタイトル */}
       <section
         style={{
-          background: 'var(--bg-card)',
-          padding: 'clamp(80px, 12vw, 120px) clamp(20px, 5vw, 60px)',
+          background: '#3a332b',
+          padding: 'clamp(110px, 14vw, 140px) clamp(20px, 5vw, 60px) clamp(48px, 7vw, 72px)',
         }}
       >
         <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
@@ -98,7 +98,7 @@ export default function PricingPage() {
               fontFamily: 'var(--font-noto-serif-jp)',
               fontSize: 'clamp(2.5rem, 6vw, 3.5rem)',
               fontWeight: 400,
-              color: 'var(--text-primary)',
+              color: '#fbf8f2',
               textAlign: 'center',
               marginTop: 0,
               marginBottom: 'clamp(12px, 2vw, 16px)',
@@ -113,7 +113,7 @@ export default function PricingPage() {
               fontFamily: 'var(--font-noto-sans-jp)',
               fontSize: 'clamp(1rem, 2vw, 1.25rem)',
               fontWeight: 300,
-              color: 'var(--text-secondary)',
+              color: '#eadfcc',
               textAlign: 'center',
               marginTop: 0,
               marginBottom: 0,
@@ -128,7 +128,7 @@ export default function PricingPage() {
       <section
         style={{
           background: 'var(--bg-main)',
-          padding: 'clamp(80px, 12vw, 120px) clamp(20px, 5vw, 60px)',
+          padding: 'clamp(40px, 7vw, 80px) clamp(20px, 5vw, 60px)',
         }}
       >
         <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
@@ -299,7 +299,7 @@ export default function PricingPage() {
                           padding: '12px 8px',
                           textAlign: i === 0 ? 'left' : 'center',
                           fontWeight: 600,
-                          background: i === 1 ? 'var(--accent-gold)' : 'var(--bg-card)',
+                          background: i === 1 ? 'var(--accent-gold)' : 'var(--bg-card)', whiteSpace: 'nowrap',
                           color: i === 1 ? '#fff' : 'var(--text-primary)',
                         }}
                       >
