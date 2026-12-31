@@ -12,6 +12,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { Resend } from 'resend'
+import { escapeHtml } from '@/lib/security/rate-limit'
 
 let resendClient: Resend | null = null
 
@@ -113,258 +114,94 @@ async function getLeadsByDay(
 
 // ───── Helper: メールテンプレ生成 ─────
 
+const REGISTER_URL = 'https://salonrink.com/register'
+const LINE_URL = 'https://lin.ee/UDNlEOAA'
+
+function layout(title: string, name: string, body: string): string {
+  return `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: 'Noto Sans JP', sans-serif; line-height: 1.7; color: #333; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    .header { font-size: 18px; font-weight: bold; margin-bottom: 20px; color: #2c2825; }
+    .content { font-size: 15px; margin-bottom: 20px; }
+    .cta { background: #7a5a1e; color: white; padding: 14px 24px; border-radius: 8px; text-decoration: none; display: inline-block; margin: 8px 0; font-weight: bold; }
+    .footer { font-size: 12px; color: #666; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">${title}</div>
+    <div class="content">
+      <p>${name} 様</p>
+      ${body}
+      <p><a href="${REGISTER_URL}" class="cta">0円のPASSを始める</a></p>
+      <p><a href="${LINE_URL}" target="_blank" rel="noopener noreferrer">LINEで相談する</a></p>
+    </div>
+    <div class="footer">
+      <p>SalonRink 運営事務局（AOKAE合同会社）<br>
+      <a href="https://salonrink.com">https://salonrink.com</a><br>
+      お問い合わせ：info@aokae.net</p>
+      <p>配信停止をご希望の場合は、info@aokae.net へ「配信停止」とお送りください。</p>
+    </div>
+  </div>
+</body>
+</html>
+  `.trim()
+}
+
 function buildEmailHtml(day: 1 | 3 | 7 | 14, contactName: string): {
   subject: string
   html: string
 } {
-  const templates: Record<
-    1 | 3 | 7 | 14,
-    { subject: string; html: (name: string) => string }
-  > = {
-    1: {
-      subject: '【SalonRink】昨日はAI体験ありがとうございました',
-      html: (name: string) => `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    body { font-family: 'Noto Sans JP', sans-serif; line-height: 1.6; color: #333; }
-    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-    .header { font-size: 18px; font-weight: bold; margin-bottom: 20px; color: #2c2825; }
-    .content { font-size: 14px; margin-bottom: 20px; }
-    .cta { background: #C9A961; color: white; padding: 14px 24px; border-radius: 8px; text-decoration: none; display: inline-block; margin: 20px 0; font-weight: bold; }
-    .footer { font-size: 12px; color: #888; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">AI体験ありがとうございました</div>
-
-    <div class="content">
-      <p>${name} 様</p>
-
-      <p>このたびはSalonRinkのAI体験を試していただき、ありがとうございました。</p>
-
-      <p>体験の中で感じていただいたように、SalonRinkは単なるAIツールではなく、
-      <strong>美容師の経験 × AIの記憶</strong>で、
-      お客様を継続的に「覚えてくれるサロン」を実現します。</p>
-
-      <p><strong>毎回ゼロから話す</strong>のではなく、
-      <strong>あなたを大切に覚えていてくれる</strong>—<br>
-      その体験の先に、SalonRinkがあります。</p>
-
-      <p><strong>【サービス概要】</strong><br>
-      月額¥1,980(税込¥2,178〜)<br>
-      • AI カルテで、お客様の好みを一元管理<br>
-      • 事前LINE カウンセリングで、当日の時間短縮<br>
-      • 施術後も継続的に「覚えてくれる」関係を構築<br>
-      <br>
-      • 14日間無料お試し<br>
-      • 解約はいつでも</p>
-
-      <p><a href="https://salonrink.com/register" class="cta">今すぐ14日間無料で試す</a></p>
-      <p><a href="https://lin.ee/UDNlEOAA" target="_blank" rel="noopener noreferrer" class="cta">LINEで相談する</a></p>
-
-      <p>ご質問やご不明な点がございましたら、本メールにご返信ください。</p>
-    </div>
-
-    <div class="footer">
-      <p>SalonRink 運営事務局<br>
-      AOKAE合同会社<br>
-      <a href="https://salonrink.com">https://salonrink.com</a></p>
-    </div>
-  </div>
-</body>
-</html>
-      `,
-    },
-    3: {
-      subject: '【SalonRink】お客様のカルテ管理、何時間使っていますか?',
-      html: (name: string) => `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    body { font-family: 'Noto Sans JP', sans-serif; line-height: 1.6; color: #333; }
-    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-    .header { font-size: 18px; font-weight: bold; margin-bottom: 20px; color: #2c2825; }
-    .content { font-size: 14px; margin-bottom: 20px; }
-    .highlight { background: #FFF9E6; padding: 15px; border-left: 4px solid #C9A961; margin: 15px 0; }
-    .cta { background: #C9A961; color: white; padding: 14px 24px; border-radius: 8px; text-decoration: none; display: inline-block; margin: 20px 0; font-weight: bold; }
-    .footer { font-size: 12px; color: #888; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">美容師さんの時間を取り戻す</div>
-
-    <div class="content">
-      <p>${name} 様</p>
-
-      <p>AI体験後のアンケートを見ていて気づいたことがあります。</p>
-
-      <p>美容師さんが、毎月<strong>カウンセリングと事務作業に約25時間</strong>を費やしているということです。</p>
-
-      <div class="highlight">
-        <strong>月25時間 × 12ヶ月 = 年間300時間</strong><br>
-        これは、ほぼ2ヶ月分の労働時間に相当します。
-      </div>
-
-      <p>SalonRinkを導入すれば、その時間の大半を<br>
-      <strong>「本当に大切な施術と、お客様との関係構築」</strong>に充てられます。</p>
-
-      <p><strong>【導入後に得られる体験(イメージ)】</strong><br>
-      • カウンセリングが半分の時間で完了する<br>
-      • 施術の質に集中できるようになる<br>
-      • お客様との会話時間が、月25時間取り戻せる<br>
-      • スタッフの満足度が向上する</p>
-
-      <p><strong>【月額¥1,980(税込¥2,178〜)で実現】</strong><br>
-      年間で計算すると、削減時間の時給以上の投資対効果が出ます。</p>
-
-      <p><a href="https://salonrink.com/register" class="cta">14日間無料で試してみる</a></p>
-      <p><a href="https://lin.ee/UDNlEOAA" target="_blank" rel="noopener noreferrer" class="cta">LINEで相談する</a></p>
-
-      <p>質問や詳細なお見積りご希望の場合は、本メールへのご返信をお願いします。</p>
-    </div>
-
-    <div class="footer">
-      <p>SalonRink 運営事務局<br>
-      AOKAE合同会社<br>
-      <a href="https://salonrink.com">https://salonrink.com</a></p>
-    </div>
-  </div>
-</body>
-</html>
-      `,
-    },
-    7: {
-      subject: '【SalonRink】14日間、リスクゼロでお試しいただけます',
-      html: (name: string) => `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    body { font-family: 'Noto Sans JP', sans-serif; line-height: 1.6; color: #333; }
-    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-    .header { font-size: 18px; font-weight: bold; margin-bottom: 20px; color: #2c2825; }
-    .content { font-size: 14px; margin-bottom: 20px; }
-    .feature-list { padding: 15px; background: #F0F8F5; border-radius: 8px; margin: 15px 0; }
-    .cta { background: #C9A961; color: white; padding: 14px 24px; border-radius: 8px; text-decoration: none; display: inline-block; margin: 20px 0; font-weight: bold; }
-    .footer { font-size: 12px; color: #888; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">リスクゼロで、まずは試してみませんか?</div>
-
-    <div class="content">
-      <p>${name} 様</p>
-
-      <p>導入を迷われている理由の多くは、<br>
-      <strong>「本当に業務が改善されるのか?」</strong>という不安ではないでしょうか。</p>
-
-      <p>だからこそ、SalonRinkは<strong>14日間の完全無料お試し</strong>をご用意しました。</p>
-
-      <div class="feature-list">
-        <strong>✓ 14日後、自動課金なし</strong><br>
-        <strong>✓ いつでも解約可能</strong><br>
-        <strong>✓ 専門サポートチーム対応</strong>
-      </div>
-
-      <p>実際に使ってみて、<br>
-      「これなら続けたい」と感じたら、その後も月額¥1,980(税込¥2,178〜)でお使いいただけます。</p>
-
-      <p><strong>【よくあるご質問例】</strong><br>
-      • 導入までの期間は?<br>
-      • 既存システムとの連携は?<br>
-      • スタッフ教育は必要?<br>
-      <br>
-      こうしたご質問も、無料期間中にサポートチームがサポートいたします。</p>
-
-      <p><a href="https://salonrink.com/register" class="cta">今すぐ始める</a></p>
-      <p><a href="https://lin.ee/UDNlEOAA" target="_blank" rel="noopener noreferrer" class="cta">LINEで相談する</a></p>
-
-      <p>何かご質問があれば、本メールへのご返信でお気軽にお問い合わせください。</p>
-    </div>
-
-    <div class="footer">
-      <p>SalonRink 運営事務局<br>
-      AOKAE合同会社<br>
-      <a href="https://salonrink.com">https://salonrink.com</a></p>
-    </div>
-  </div>
-</body>
-</html>
-      `,
-    },
-    14: {
-      subject: '【SalonRink】最後のご案内です',
-      html: (name: string) => `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    body { font-family: 'Noto Sans JP', sans-serif; line-height: 1.6; color: #333; }
-    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-    .header { font-size: 18px; font-weight: bold; margin-bottom: 20px; color: #2c2825; }
-    .content { font-size: 14px; margin-bottom: 20px; }
-    .cta { background: #C9A961; color: white; padding: 14px 24px; border-radius: 8px; text-decoration: none; display: inline-block; margin: 20px 0; font-weight: bold; }
-    .footer { font-size: 12px; color: #888; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">最後のご案内です</div>
-
-    <div class="content">
-      <p>${name} 様</p>
-
-      <p>このシリーズのメール配信は、本メールが最終となります。</p>
-
-      <p>SalonRinkを導入いただく場合は、<br>
-      以下のボタンより<strong>14日間無料トライアル</strong>をお始めください。</p>
-
-      <p>本当にお客様を<strong>「覚えてくれるサロン」</strong>にしたいなら、<br>
-      今が行動する時です。</p>
-
-      <p><a href="https://salonrink.com/register" class="cta">今すぐ14日間無料で試す</a></p>
-      <p><a href="https://lin.ee/UDNlEOAA" target="_blank" rel="noopener noreferrer" class="cta">LINEで相談する</a></p>
-
-      <p><strong>ご不明な点や導入のご相談</strong>がございましたら、<br>
-      本メールへのご返信いただければ、<br>
-      サポートチームが対応させていただきます。</p>
-
-      <p>何のご質問もなく、配信が不要の場合は、<br>
-      本メール下部の配信停止をお選びください。<br>
-      <br>
-      ご返信がなかった場合、自動でこの配信シリーズは終了いたします。</p>
-    </div>
-
-    <div class="footer">
-      <p>SalonRink 運営事務局<br>
-      AOKAE合同会社<br>
-      <a href="https://salonrink.com">https://salonrink.com</a></p>
-    </div>
-  </div>
-</body>
-</html>
-      `,
-    },
-  }
-
-  const template = templates[day]
-  return {
-    subject: template.subject,
-    html: template.html(contactName),
+  const name = escapeHtml(contactName)
+  switch (day) {
+    case 1:
+      return {
+        subject: '【SalonRink】昨日はAI体験ありがとうございました',
+        html: layout('AI体験ありがとうございました', name, `
+      <p>このたびは、SalonRinkのAI体験をお試しいただき、ありがとうございました。</p>
+      <p>SalonRinkは、お客様の髪の記録を残し、次の来店につなげるためのサービスです。</p>
+      <p><strong>0円の「PASS」で使えるもの</strong><br>
+      • LINE会員証、店頭QRとPOP<br>
+      • 会員一覧、来店前メモ<br>
+      • 髪の記録、予約ページへのリンク</p>
+      <p>AIの機能が入る「まるごと」（月980円・税込）は、現在準備中です。</p>`),
+      }
+    case 3:
+      return {
+        subject: '【SalonRink】カルテの記入、何分かかっていますか?',
+        html: layout('まずは1週間、時間を測ってみませんか', name, `
+      <p>カルテの記入や、前回の記録を探す時間は、思ったより積み重なるものです。</p>
+      <p>1週間だけ、次の2つを測ってみてください。</p>
+      <p>• カルテの記入に、お客様1人あたり何分かかっているか<br>
+      • 前回のカルテを探すのに、何分かかっているか</p>
+      <p>「1人あたりの時間 × 1日の人数 × 営業日数」で、1か月分が分かります。
+      見直すところが見つかったら、0円の「PASS」で、髪の記録と来店前メモを試してみてください。</p>`),
+      }
+    case 7:
+      return {
+        subject: '【SalonRink】今の予約方法のまま、0円で始められます',
+        html: layout('今のやり方を変えずに始められます', name, `
+      <p>新しい仕組みを入れるとき、心配なのは「今のやり方を変えること」ではないでしょうか。</p>
+      <p>SalonRinkは、今お使いの予約ページをそのまま使います。LINEの中で予約を完了する機能はなく、予約ページへご案内する形です。</p>
+      <p>• PASSは0円、初期費用も0円<br>
+      • お支払い方法の登録は不要<br>
+      • いつでも利用を終了できます</p>
+      <p>紙カードからの移行やPOPの作成を任せたい場合は、導入支援（8,000円・任意）もあります。</p>`),
+      }
+    case 14:
+      return {
+        subject: '【SalonRink】最後のご案内です',
+        html: layout('最後のご案内です', name, `
+      <p>このご案内のメールは、今回が最後です。お読みいただき、ありがとうございました。</p>
+      <p>0円の「PASS」は、必要になったときにいつでも始められます。
+      導入のご相談は、LINEまたは info@aokae.net までお気軽にご連絡ください。</p>`),
+      }
   }
 }
 
