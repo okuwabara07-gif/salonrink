@@ -31,6 +31,18 @@ const nextConfig: NextConfig = {
       { source: '/case-studies/:path*', destination: '/', permanent: false },
       { source: '/features', destination: '/pricing', permanent: false },
       { source: '/features/:path*', destination: '/pricing', permanent: false },
+      // 2027-01-01 旧料金・見本レビューが残る古い写し。ファイルは残してあるので、行を外せば元に戻る
+      // （SalonNav / Stylist Page v5 / Carte Sync Map の .dc.html はトップページの部品なので対象にしない）
+      { source: '/story', destination: '/', permanent: false },
+      { source: '/story/index.html', destination: '/', permanent: false },
+      { source: '/Salonrink:rest(.*)\\.dc\\.html', destination: '/', permanent: false },
+      { source: '/lp/:page(salon|customer)', destination: '/', permanent: false },
+      { source: '/lp-mock/:page(salon|customer)\\.html', destination: '/', permanent: false },
+      { source: '/neo/index.html', destination: '/', permanent: false },
+      { source: '/v4/index.html', destination: '/', permanent: false },
+      { source: '/lp-mock/index.html', destination: '/', permanent: false },
+      { source: '/Salon:rest(.*v4)\\.dc\\.html', destination: '/', permanent: false },
+      { source: '/lp/diagnosis.html', destination: '/neo/diagnosis.html', permanent: false },
       { source: '/tokushoho', destination: '/tokusho', permanent: false },
       { source: '/contact', destination: 'https://lin.ee/UDNlEOAA', permanent: false },
       { source: '/neo', destination: '/', permanent: true },
