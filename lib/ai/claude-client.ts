@@ -3,9 +3,11 @@
 // Anthropic SDK を使用した Claude Haiku 4-5 の呼び出し
 
 import Anthropic from '@anthropic-ai/sdk';
+import { aiGateUrl } from '@/lib/ai/gate';
 
 // Anthropic クライアントの初期化
 const anthropic = new Anthropic({
+  baseURL: aiGateUrl('sr-karte'),
   apiKey: process.env.ANTHROPIC_API_KEY,
 });
 

@@ -15,6 +15,7 @@
 
 import { createAdminClient } from '@/lib/supabase/admin'
 import { Anthropic } from '@anthropic-ai/sdk'
+import { aiGateUrl } from '@/lib/ai/gate'
 import type { ApprovalQueue } from '@/lib/types/approval'
 
 interface CronResponse {
@@ -340,7 +341,7 @@ export async function POST(request: Request) {
 
 async function generateDraft(contactName: string): Promise<string | null> {
   try {
-    const client = new Anthropic()
+    const client = new Anthropic({ baseURL: aiGateUrl('sr-nurture') })
 
     const prompt = `顧客 "${contactName}" さんへの再来店フォロー メール（件名 + 本文）をドラフト生成してください。
 

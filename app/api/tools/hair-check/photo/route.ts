@@ -14,6 +14,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
+import { aiGateUrl } from '@/lib/ai/gate'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getKireiTsurumiSalonId } from '@/lib/miniapp/verify'
 
@@ -89,7 +90,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     // 3. Haiku(vision)で診断
-    const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
+    const anthropic = new Anthropic({ baseURL: aiGateUrl('sr-hair-check'), apiKey: process.env.ANTHROPIC_API_KEY })
     const prompt = `あなたは美容室のヘアケアアドバイザーです。アップロードされた髪の写真を見て、髪の状態を一般的な美容アドバイスの範囲で評価してください。医学的診断や効能の断定はしないでください。
 
 以下のJSON形式のみで出力してください(JSON以外の出力禁止):

@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
+import { aiGateUrl } from '@/lib/ai/gate'
 
 const replyPrompt = `あなたは美容業界向けSaaS「SalonRink」のカスタマーサポート担当です。
 顧客からの質問に丁寧に答えるメール返信文を作成してください。
@@ -37,7 +38,7 @@ export async function generateReply(body: string): Promise<ReplyResult | null> {
   const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey) return null
 
-  const anthropic = new Anthropic({ apiKey })
+  const anthropic = new Anthropic({ baseURL: aiGateUrl('sr-reply'), apiKey })
 
   try {
     const response = await anthropic.messages.create({

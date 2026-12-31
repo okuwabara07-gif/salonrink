@@ -12,8 +12,10 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { Anthropic } from '@anthropic-ai/sdk'
+import { aiGateUrl } from '@/lib/ai/gate'
 
 const client = new Anthropic({
+  baseURL: aiGateUrl('sr-experience'),
   apiKey: process.env.ANTHROPIC_API_KEY,
 })
 

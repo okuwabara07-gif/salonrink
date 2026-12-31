@@ -11,6 +11,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
+import { aiGateUrl } from '@/lib/ai/gate'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getEyecatchUrl } from '@/lib/blog/eyecatch'
 
@@ -98,7 +99,7 @@ async function selectNextArticle(supabase: ReturnType<typeof createAdminClient>)
 // ───── Helper: Claude Haiku で記事生成 ─────
 
 async function generateArticle(title: string, slug: string, cluster: string): Promise<string> {
-  const client = new Anthropic()
+  const client = new Anthropic({ baseURL: aiGateUrl('sr-blog') })
 
   const systemPrompt = `あなたは SalonRink(美容師向け AI カルテ SaaS)の専属ライターです。
 美容師さんに役立つ、SEO 最適化された記事を書きます。
