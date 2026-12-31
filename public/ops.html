@@ -198,15 +198,20 @@ function cronBlock(){
   return'<div class="card"><details class="more"'+(ng?' open':'')+'><summary><span class="dot" style="background:'+(ng?'#A8453D':'#17603C')+'"></span>'+(ng?'cron '+ng+'本が失敗':'cron '+cr.length+'本すべてOK')+'（一覧を開く）</summary><table>'+cr.map(function(c){return'<tr><td>'+esc(c.job)+'</td><td>'+esc(c.t)+'</td><td>'+(c.status==='succeeded'?'OK':esc(c.status))+'</td></tr>';}).join('')+'</table></details></div>';
 }
 function snsBlock(){
-  var dr=D2.sns_drafts||[];
+  var dr=(D2.sns_drafts||[]).filter(function(x){return x.platform!=='article';});
   if(!dr.length)return'<p class="muted">SNSの下書きはありません。</p>';
   return'<div class="props">'+dr.map(function(x){return'<div class="prop"><span class="k">'+esc(x.platform)+' ・ '+esc(NAME[x.tenant]||x.tenant)+'</span><span class="t">'+esc(x.title)+'</span><span class="d">'+(x.scheduled?(x.late?'予定日を過ぎています：':'投稿予定：')+esc(x.scheduled):'投稿日は未設定')+'</span><div class="sns">'+(x.media_url?'<a href="'+esc(x.media_url)+'" target="_blank" rel="noopener"><img src="'+esc(x.media_url)+'" alt="'+esc(x.title)+'の画像" loading="lazy"></a>':'')+'<div style="white-space:pre-wrap;font-size:13px;line-height:1.7">'+esc(x.body)+'</div></div>'+btns('sns',x.id,'却下')+'</div>';}).join('')+'</div>';
 }
+function arts(){return(D2.sns_drafts||[]).filter(function(x){return x.platform==='article';});}
+function artBlock(){
+  return'<div class="props">'+arts().map(function(x){return'<div class="prop"><span class="k">記事 ・ '+esc(NAME[x.tenant]||x.tenant)+'</span><span class="t">'+esc(x.title)+'</span><span class="d">承認すると、すぐにサイトへ公開します</span><details class="body" data-open="'+esc(x.id)+'"'+(OPEN[x.id]?' open':'')+'><summary>本文を読む（'+String(x.body||'').length+'字）</summary><div class="d">'+esc(x.body)+'</div></details>'+btns('sns',x.id,'却下')+'</div>';}).join('')+'</div>';
+}
 function viewOk(){
   if(!D2.stats)return'<p class="muted">読み込み中です。</p>';
-  var P=D2.proposals||{},pen=pend(),app=P.approved||[],n=waitCount();
-  var h='<section><h3 style="font-size:20px">承認待ち '+n+'件</h3><p class="muted" style="margin:0">承認を押して5秒以内なら取り消せます。提案は、承認後にClaudeが作業します。SNSは承認すると予定日に投稿されます。</p></section>';
-  h+='<section><h2>SNSの投稿（'+(D2.sns_drafts||[]).length+'件）</h2>'+snsBlock()+'</section>';
+  var P=D2.proposals||{},pen=pend(),app=P.approved||[],n=waitCount(),na=arts().length,ns=(D2.sns_drafts||[]).length-na;
+  var h='<section><h3 style="font-size:20px">承認待ち '+n+'件</h3><p class="muted" style="margin:0">承認を押して5秒以内なら取り消せます。提案は、承認後にClaudeが作業します。SNSは承認すると予定日に投稿、記事はすぐに公開されます。</p></section>';
+  if(na)h+='<section><h2>記事の下書き（'+na+'件）</h2>'+artBlock()+'</section>';
+  h+='<section><h2>SNSの投稿（'+ns+'件）</h2>'+snsBlock()+'</section>';
   h+='<section><h2>追加・改善の提案（'+(n-(D2.sns_drafts||[]).length)+'件）</h2>'+(pen.length?'<div class="props">'+pen.map(function(p){return propCard(p,true);}).join('')+'</div>':'<p class="muted">未決の提案はありません。</p>')+'</section>';
   if(app.length)h+='<section><details class="more"><summary>承認済み ・ 作業待ち（最近の'+app.length+'件）</summary><div class="props">'+app.map(function(p){return propCard(p,false);}).join('')+'</div></details></section>';
   return h;
@@ -238,7 +243,7 @@ function viewBiz(b,iss){
   if(b==='kirei')k=kpi('HPB予約 累計',st.hpb_total)+kpi('ブログ記事',st.kirei_articles!==undefined?st.kirei_articles+'本':undefined,'最新 '+(st.kirei_latest||'-'));
   if(b==='aokae')k=kpi('記事',st.aokae_articles!==undefined?st.aokae_articles+'本':undefined,'最新 '+(st.aokae_latest||'-'))+kpi('BASE商品（公開）',st.base_items);
   if(b==='soccer'&&D2.soccer)k=kpi('公開中のクラブ',D2.soccer.clubs)+kpi('これからの募集',D2.soccer.open)+kpi('コラム',D2.soccer.articles+'本','最新 '+D2.soccer.latest);
-  if(b==='ops')k=kpi('SNS下書き',(s2.sns_draft_count||0)+'件')+kpi('承認待ち',(s2.approval_count||0)+'件')+kpi('アラート 累計',(s2.alert_count||0)+'件')+kpi('最終診断',s2.last_diagnosis||'なし')+kpi('最終操作',s2.last_event||'なし');
+  if(b==='ops')k=kpi('SNS・記事の下書き',(s2.sns_draft_count||0)+'件')+kpi('承認待ち',(s2.approval_count||0)+'件')+kpi('アラート 累計',(s2.alert_count||0)+'件')+kpi('最終診断',s2.last_diagnosis||'なし')+kpi('最終操作',s2.last_event||'なし');
   h+=k?'<section class="kpis">'+k+'</section>':'<p class="dash">この事業の数字は、まだダッシュボードにつながっていません。</p>';
   var left='';
   if(b==='salonrink')left=funnelBlock()+kindsBlock();
@@ -264,8 +269,9 @@ function send(type,id,act){
   fetch(SB+'ops-console'+Q,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:type,id:id,action:act})})
    .then(function(r){return r.json();}).then(function(r){
      if(!(r&&r.ok))throw new Error((r&&r.error)||'');
+     if(r.publish_error)throw new Error('publish');
      return load2();
-   }).catch(function(e){FAIL[id]=/already decided/.test(String(e))?'すでに処理済みです。画面を更新してください。':'送信できませんでした。もう一度押してください。';})
+   }).catch(function(e){FAIL[id]=/publish/.test(String(e))?'承認しましたが、公開できませんでした。Claudeに「記事の公開を確認して」と送ってください。':/already decided/.test(String(e))?'すでに処理済みです。画面を更新してください。':'送信できませんでした。もう一度押してください。';})
    .then(function(){delete WAIT[id];render();});
 }
 document.addEventListener('toggle',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-open');if(k)OPEN[k]=e.target.open;},true);
