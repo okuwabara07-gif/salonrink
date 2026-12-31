@@ -5,7 +5,7 @@
  * 責務:
  * - Zod でバリデーション
  * - lp_leads テーブルに INSERT
- * - Resend で 2 通並列送信（ユーザ宛資料 + Osamu 宛通知）
+ * - Resend で 2 通並列送信（ユーザ宛 + 運営宛通知）
  * - エラーハンドリング
  */
 
@@ -14,8 +14,6 @@ import { allowRequest, escapeHtml } from '@/lib/security/rate-limit'
 import { z } from 'zod'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { Resend } from 'resend'
-import { readFileSync } from 'fs'
-import { join } from 'path'
 
 let resendClient: Resend | null = null
 
@@ -39,18 +37,6 @@ const leadRequestSchema = z.object({
 })
 
 type LeadRequest = z.infer<typeof leadRequestSchema>
-
-// PDF 読み込みヘルパー
-function getPdfBase64(): string | null {
-  try {
-    const pdfPath = join(process.cwd(), 'public', 'docs', 'SalonRink_lp_doc_v1.pdf')
-    const buffer = readFileSync(pdfPath)
-    return buffer.toString('base64')
-  } catch (err) {
-    console.warn('PDF read failed:', err)
-    return null
-  }
-}
 
 // ユーザ宛メールテンプレート
 function buildUserEmailHtml(name: string): string {
@@ -78,8 +64,6 @@ function buildUserEmailHtml(name: string): string {
 
       <p>このたびはSalonRinkのAI体験を試していただき、ありがとうございました。</p>
 
-      <p>ご希望のサービス資料を添付いたしました。</p>
-
       <p><strong>【今回体験いただいたこと】</strong><br>
       お客様の LINE 事前カウンセリングから、AI が美容師さんへの<br>
       引き継ぎメモを作成する流れを体験いただきました。</p>
@@ -88,15 +72,14 @@ function buildUserEmailHtml(name: string): string {
       施術の最終判断は、いつも美容師さんの経験と感性です。</p>
 
       <p><strong>【SalonRink について】</strong><br>
-      月額¥1,980〜(税込¥2,178〜)<br>
-      • LINE × AIカルテで、美容師さんの仕事を支えます<br>
-      • お客様1人1人を、ちゃんと「覚えている」サロンへ<br>
-      • 14日間無料お試し</p>
+      • 「PASS」は0円：LINE会員証、店頭QRとPOP、会員一覧、来店前メモ、髪の記録<br>
+      • 「まるごと」は月980円（税込・準備中）：写真診断の高度解析、提案文の自動生成など<br>
+      • 初期費用は0円です</p>
 
       <p><strong>【次の一歩】</strong><br>
-      <a href="https://salonrink.com/signup" class="cta">14日間無料で試す</a></p>
+      <a href="https://salonrink.com/register" class="cta">0円のPASSを始める</a></p>
 
-      <p>ご不明な点がございましたら、本メールにご返信ください。</p>
+      <p>ご不明な点は、<a href="https://lin.ee/UDNlEOAA">LINE</a>または info@aokae.net までお気軽にご連絡ください。</p>
     </div>
 
     <div class="footer">
@@ -110,7 +93,7 @@ function buildUserEmailHtml(name: string): string {
   `.trim()
 }
 
-// Osamu 宛通知メール
+// 運営宛通知メール
 function buildNotificationEmailHtml(
   name: string,
   email: string,
@@ -220,24 +203,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     const leadId = insertedLead.id
 
-    // Step 5: PDF 読み込み試行
-    const pdfBase64 = getPdfBase64()
-    const pdfMissing = !pdfBase64
-
-    // Step 6: Resend で 2 通並列送信
+    // Step 5: Resend で 2 通並列送信
     const userEmailPromise = getResend().emails.send({
       from: 'noreply@salonrink.com',
       to: data.email,
-      subject: '【SalonRink】AI体験ありがとうございました(資料を添付しました)',
+      subject: '【SalonRink】AI体験ありがとうございました',
       html: buildUserEmailHtml(escapeHtml(data.contact_name)),
-      ...(pdfBase64 && {
-        attachments: [
-          {
-            filename: 'SalonRink_サービス資料.pdf',
-            content: pdfBase64,
-          },
-        ],
-      }),
     })
 
     const notificationEmail = process.env.LEAD_NOTIFICATION_EMAIL
@@ -264,7 +235,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       notificationPromise,
     ])
 
-    // Step 7: Resend エラーハンドリング(非致命的)
+    // Step 6: Resend エラーハンドリング(非致命的)
     let mailFailed = false
     if (userResult && 'error' in userResult && userResult.error) {
       console.error('User email send failed:', userResult.error)
@@ -274,13 +245,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       console.error('Notification email send failed:', notificationResult.error)
     }
 
-    // Step 8: レスポンス返却
+    // Step 7: レスポンス返却
     return NextResponse.json(
       {
         success: true,
         leadId,
         message: 'リードを受け取りました。メールをご確認ください。',
-        ...(pdfMissing && { pdf_missing: true }),
         ...(mailFailed && { mail_failed: true }),
       },
       { status: 200 }
