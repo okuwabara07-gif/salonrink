@@ -2,6 +2,10 @@
 -- お客様は店頭QRから名前だけで登録できる。予約CSVや顧客名簿は要らない。
 
 alter table public.pass_programs add column if not exists self_join boolean not null default false;
+alter table public.pass_programs add column if not exists theme text not null default 'salon'
+  check (theme in ('salon', 'evening', 'mirror'));
+alter table public.pass_programs add column if not exists words jsonb not null default '{}'::jsonb
+  check (jsonb_typeof(words) = 'object' and length(words::text) <= 1000);
 comment on column public.pass_programs.self_join is 'true: お客様が名前だけで会員登録できる（顧客名簿との照合をしない店）';
 
 -- 新しく登録した店には、推測されにくい店コードと会員証の設定を自動で用意する

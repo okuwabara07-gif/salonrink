@@ -30,6 +30,10 @@ type PassReserveFields = {
   salon_name: string
   /** 名前だけで会員登録できるお店か */
   self_join: boolean
+  /** 会員証のデザイン（lib/pass-theme.ts） */
+  theme?: string | null
+  /** 登録画面のあいさつ。お店が書いたもの */
+  welcome?: string | null
   reserve_url: string | null
   reserve_source: PassReserveSource
   user_reserve: PassUserReserve | null
@@ -43,6 +47,7 @@ export type PassLinked = {
   salon_code: string
   linked: true
   customer_id: string
+  customer_name: string | null
   balance: number
   expires_on: string | null
   has_pending_bonus: boolean

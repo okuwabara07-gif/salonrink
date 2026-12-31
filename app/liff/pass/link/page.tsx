@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import PassNavLink from '../../_components/PassNavLink'
 import { PASS_TOKENS as T } from '../../_components/PassCard'
+import { joinButton, JoinFrame, LOOK } from '../../_components/JoinView'
 import { PassHeader, PassNotice, PassPage } from '../../_components/PassHeader'
+import { toPassTheme, toPassWords } from '@/lib/pass-theme'
 import { fetchPass, joinPass, linkPass, type PassLinkResult } from '../../_lib/passApi'
 import { PASS_OUTSIDE_MESSAGE, usePassUser } from '../../_lib/usePassUser'
 
@@ -52,7 +54,7 @@ export default function PassLinkPage() {
   const user = usePassUser()
   const [view, setView] = useState<View>({ kind: 'checking' })
   const [name, setName] = useState('')
-  const [salon, setSalon] = useState({ name: '', join: false, points: false })
+  const [salon, setSalon] = useState({ name: '', join: false, points: false, theme: toPassTheme(null), welcome: '' })
   const [digits, setDigits] = useState(['', '', '', ''])
   const [busy, setBusy] = useState(false)
   const digitRefs = useRef<(HTMLInputElement | null)[]>([])
@@ -63,7 +65,7 @@ export default function PassLinkPage() {
     let cancelled = false
     const run = async (): Promise<View> => {
       const d = await fetchPass(user.userId)
-      if (!cancelled) setSalon({ name: d.salon_name, join: d.self_join, points: d.points_enabled })
+      if (!cancelled) setSalon({ name: d.salon_name, join: d.self_join, points: d.points_enabled, theme: toPassTheme(d.theme), welcome: toPassWords({ welcome: d.welcome }).welcome ?? '' })
       if (token) return toView(await linkPass(user.userId, { token }))
       return d.linked ? { kind: 'done', balance: d.points_enabled ? d.balance : 0, bonus: 0 } : { kind: 'form' }
     }
@@ -119,6 +121,19 @@ export default function PassLinkPage() {
     )
   }
 
+  if (salon.join && view.kind === 'done') {
+    return (
+      <PassPage>
+        <JoinFrame theme={salon.theme} photo="50vh" title="会員証ができました">
+          <span style={{ fontSize: '17px', color: LOOK[salon.theme].sub, lineHeight: 1.7 }}>{salon.name}の会員証です。いつでもLINEから開けます。</span>
+          <PassNavLink href="/liff/pass" style={{ ...joinButton(salon.theme), marginTop: '12px' }}>
+            会員証を見る
+          </PassNavLink>
+        </JoinFrame>
+      </PassPage>
+    )
+  }
+
   if (view.kind === 'done') {
     return (
       <PassPage>
@@ -142,7 +157,7 @@ export default function PassLinkPage() {
           <span style={{ textAlign: 'center', fontFamily: serif, fontSize: '22px', fontWeight: 500, lineHeight: 1.6 }}>
             {salon.name}の
             <br />
-            {salon.join ? '会員証ができました' : '会員証と連携しました'}
+            会員証と連携しました
           </span>
           {view.balance > 0 && (
             <div
@@ -265,15 +280,49 @@ export default function PassLinkPage() {
     )
   }
 
+  if (salon.join) {
+    return (
+      <PassPage>
+        <JoinFrame theme={salon.theme} photo="46vh" title={salon.welcome ? <span style={{ whiteSpace: 'pre-line' }}>{salon.welcome}</span> : <>{salon.name}へ<br />ようこそ</>}>
+          {salon.welcome && <span style={{ fontSize: '17px', color: LOOK[salon.theme].sub }}>{salon.name}の会員証を作ります。</span>}
+          <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '6px' }}>
+            <span style={{ fontSize: '16px', fontWeight: 700 }}>お名前</span>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="田中 花子"
+              autoComplete="name"
+              maxLength={60}
+              style={{
+                minHeight: '54px',
+                border: 'none',
+                borderBottom: `2px solid ${LOOK[salon.theme].line}`,
+                borderRadius: 0,
+                background: 'transparent',
+                padding: '0 2px',
+                fontSize: '21px',
+                color: LOOK[salon.theme].ink,
+              }}
+            />
+          </label>
+          <span style={{ fontSize: '14px', lineHeight: 1.7, color: LOOK[salon.theme].sub }}>入力したお名前は、お店の会員一覧に表示されます。</span>
+          <button type="button" disabled={!canSubmit} onClick={() => void submit()} style={{ ...joinButton(salon.theme), marginTop: '8px', opacity: canSubmit ? 1 : 0.45 }}>
+            {busy ? '作成中…' : '会員証を作る'}
+          </button>
+        </JoinFrame>
+      </PassPage>
+    )
+  }
+
   return (
     <PassPage>
-      <PassHeader title={salon.join ? '会員証を作る' : '会員情報の連携'} backHref="/liff/home" />
+      <PassHeader title="会員情報の連携" backHref="/liff/home" />
       <div style={{ padding: '24px 20px 32px', display: 'flex', flexDirection: 'column', gap: '22px', flex: 1 }}>
         <span style={{ fontSize: '16px', lineHeight: 1.75 }}>
-          {salon.join ? `${salon.name}の会員証を作ります。お名前を入力してください。` : 'ご予約のときのお名前と、電話番号の下4桁を入力してください。'}
+          ご予約のときのお名前と、電話番号の下4桁を入力してください。
         </span>
         <label style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <span style={{ fontSize: '15px', fontWeight: 700 }}>{salon.join ? 'お名前' : 'お名前（漢字）'}</span>
+          <span style={{ fontSize: '15px', fontWeight: 700 }}>お名前（漢字）</span>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -292,7 +341,6 @@ export default function PassLinkPage() {
             }}
           />
         </label>
-        {!salon.join && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <span style={{ fontSize: '15px', fontWeight: 700 }}>電話番号の下4桁</span>
           <div style={{ display: 'flex', gap: '10px' }}>
@@ -324,9 +372,8 @@ export default function PassLinkPage() {
             ))}
           </div>
         </div>
-        )}
         <span style={{ fontSize: '14px', lineHeight: 1.7, color: T.sub }}>
-          {salon.join ? '入力したお名前は、お店の会員一覧に表示されます。' : '入力した情報は、会員情報の照合にのみ使います。'}
+          入力した情報は、会員情報の照合にのみ使います。
         </span>
         <button
           type="button"
@@ -334,7 +381,7 @@ export default function PassLinkPage() {
           onClick={() => void submit()}
           style={{ ...primaryButton, marginTop: 'auto', opacity: canSubmit ? 1 : 0.4 }}
         >
-          {busy ? '確認中…' : salon.join ? '会員証を作る' : '連携する'}
+          {busy ? '確認中…' : '連携する'}
         </button>
       </div>
     </PassPage>

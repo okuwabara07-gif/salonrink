@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { PASS_TOKENS as T } from './PassCard'
+import { toPassTheme } from '@/lib/pass-theme'
+import { joinButton, JoinFrame, LOOK, MirrorCard } from './JoinView'
 import PassNavLink from './PassNavLink'
 import PassReserveButton, { PassReserveEditLink } from './PassReserveButton'
 import {
@@ -62,6 +64,29 @@ const TABS: { key: Tab; label: string }[] = [
 export default function MemberCard({ data }: { data: PassLinked }) {
   const [tab, setTab] = useState<Tab>('rewards')
   const points = data.points_enabled !== false
+  if (!points) {
+    const theme = toPassTheme(data.theme)
+    const actions = (
+      <>
+        <PassReserveButton data={data} style={{ ...joinButton(theme), marginTop: '6px' }} />
+        <PassNavLink href="/liff/pass/memo" style={joinButton(theme, true)}>
+          来店前に希望を伝える
+        </PassNavLink>
+        {data.reserve_source !== 'salon' && (
+          <div style={{ background: '#fff', borderRadius: '10px' }}>
+            <PassReserveEditLink data={data} />
+          </div>
+        )}
+      </>
+    )
+    if (theme === 'mirror') return <MirrorCard salon={data.salon_name} name={data.customer_name}>{actions}</MirrorCard>
+    return (
+      <JoinFrame theme={theme} photo="42vh" title={data.salon_name}>
+        <span style={{ fontSize: '19px', color: LOOK[theme].sub }}>{data.customer_name ? `${data.customer_name} 様の会員証` : '会員証'}</span>
+        {actions}
+      </JoinFrame>
+    )
+  }
   return (
     <div style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <Card data={data} points={points} />
@@ -70,14 +95,6 @@ export default function MemberCard({ data }: { data: PassLinked }) {
         <PassReserveButton data={data} />
         {data.reserve_source !== 'salon' && <PassReserveEditLink data={data} />}
       </div>
-      {!points && (
-        <PassNavLink
-          href="/liff/pass/memo"
-          style={{ ...card, minHeight: '60px', padding: '0 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '16px', fontWeight: 700 }}
-        >
-          来店前に希望を伝える <span aria-hidden>›</span>
-        </PassNavLink>
-      )}
       {points && (
         <>
           <div role="tablist" style={{ display: 'flex', borderBottom: `1px solid ${T.line}` }}>

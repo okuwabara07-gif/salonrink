@@ -95,10 +95,15 @@ Deno.serve(async (req: Request) => {
     if (action === "get") {
       const [data, pr] = await Promise.all([
         rpc("pass_get_summary", { p_salon_id: salon_id, p_line_user_id: line_user_id }),
-        fetch(`${url}/rest/v1/pass_programs?select=enabled,self_join&salon_id=eq.${salon_id}&limit=1`, { headers: h }).then((r) => r.json()),
+        fetch(`${url}/rest/v1/pass_programs?select=enabled,self_join,theme,words&salon_id=eq.${salon_id}&limit=1`, { headers: h }).then((r) => r.json()),
       ]);
       const program = Array.isArray(pr) ? pr[0] : null;
-      return json({ ok: true, salon_code, salon_name: salon.name ?? "", self_join: !!(program?.enabled && program?.self_join), ...data }, 200, cors);
+      let customer_name: string | null = null;
+      if (data?.customer_id) {
+        const c = await fetch(`${url}/rest/v1/customers?select=name&id=eq.${data.customer_id}&salon_id=eq.${salon_id}&limit=1`, { headers: h }).then((r) => r.json()).catch(() => null);
+        customer_name = Array.isArray(c) && c[0] ? c[0].name : null;
+      }
+      return json({ ok: true, salon_code, salon_name: salon.name ?? "", self_join: !!(program?.enabled && program?.self_join), theme: program?.theme ?? null, welcome: program?.words?.welcome ?? null, customer_name, ...data }, 200, cors);
     }
 
     if (action === "join") {
