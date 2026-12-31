@@ -1,6 +1,7 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <title>AOKAE Ops</title><style>
 *{box-sizing:border-box}
 body{font-family:-apple-system,'Hiragino Sans','Noto Sans JP',system-ui,sans-serif;background:#F3F5FA;color:#2A3350;margin:0;font-size:14px;line-height:1.5}
@@ -59,7 +60,20 @@ table{width:100%;border-collapse:collapse;font-size:12px}td{padding:6px 4px;bord
 .dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:8px}
 .muted{font-size:13px;color:#4A557A}.dash{border:1px dashed #B8BEC9;background:#fff;border-radius:12px;padding:14px;font-size:13px;color:#4A557A}
 #err{color:#A8453D;font-size:13px;padding:12px 0}
-@media(max-width:640px){.in{padding:0 16px}.hero .t{font-size:22px}}
+details.body>summary{cursor:pointer;font-size:14px;color:#4A5E9A;font-weight:700;min-height:44px;display:flex;align-items:center}
+.cp{border:1px solid #C3CAD9;background:#fff;color:#2A3350;border-radius:10px;min-height:44px;padding:0 16px;font-size:14px;font-weight:700;cursor:pointer;margin-top:8px}
+.undo{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:10px;padding:6px 6px 6px 14px;font-size:14px;font-weight:700;margin-top:auto}
+.undo .cp{margin:0}
+.sns{display:flex;gap:14px;align-items:flex-start}.sns img{width:112px;flex:0 0 112px;border-radius:8px}.sns div{min-width:0}
+.ask{background:#4A5E9A;color:#fff;border:0;border-radius:14px;padding:16px 20px;width:100%;text-align:left;font-size:17px;font-weight:700;cursor:pointer;min-height:56px}
+.ask small{display:block;font-size:13px;font-weight:500;margin-top:2px}
+@media(max-width:640px){.in{padding:0 16px}.hero{padding:20px;flex-basis:100%}.next{flex-basis:100%}.hero .t{font-size:21px}.big b{font-size:32px}
+main{padding-top:18px;gap:22px}.hd{padding-top:14px}h1{font-size:19px}
+.tabs{flex-wrap:nowrap;overflow-x:auto;margin:10px -16px 0;padding:0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:10px 14px;white-space:nowrap}
+.prop{flex-basis:100%;padding:16px}.prop .t{font-size:16px;line-height:1.55}.prop .d{font-size:14px;line-height:1.7}
+.tile{flex-basis:calc(50% - 7px)}.tile .nu{font-size:26px}.kpi{flex-basis:calc(50% - 7px);padding:14px}.kpi b{font-size:26px}
+.cr{flex-basis:100%}.card{padding:18px 16px}.nt pre{margin-left:0}}
 </style></head><body>
 <div class="top"><div class="in"><div class="hd"><h1>AOKAE Ops</h1><div class="sub" id="sub">読み込み中…</div></div><nav class="tabs" id="tabs" aria-label="事業の切り替え"></nav></div></div>
 <div class="in"><div id="err"></div><main id="app"></main></div>
@@ -75,7 +89,8 @@ var FJP=[['register_start','登録開始'],['register_done','登録完了'],['di
 var LBL={considering:'検討中',idea:'アイデア',hold:'保留',done:'完了'};
 var PAL=['#4A5E9A','#7C98DB','#A9BCEB','#C9D5F3','#DDE5FB','#8A93AD','#B8BEC9'];
 var D1={},D2={},tab=(location.hash||'#all').slice(1);
-if(tab!=='all'&&!NAME[tab])tab='all';
+if(tab!=='all'&&tab!=='ok'&&!NAME[tab])tab='all';
+var WAIT={},FAIL={},OPEN={};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function $(id){return document.getElementById(id);}
 function days(md){var m=/(\d{1,2})\/(\d{1,2})/.exec(md||'');if(!m)return null;var n=new Date(),d=new Date(n.getFullYear(),+m[1]-1,+m[2]);if(d>n)d=new Date(n.getFullYear()-1,+m[1]-1,+m[2]);return Math.floor((n-d)/864e5);}
@@ -86,17 +101,20 @@ function bizOfProp(b){return NAME[b]?b:'ops';}
 function issues(){
   var out=[],seen={},st=D1.stats||{};
   (D2.alerts||[]).forEach(function(a){
+    // 投稿の滞留は、どの投稿かを下で具体的に出す
+    if(/下書きが/.test(a.message||'')&&D2.stuck)return;
     var msg=String(a.message||''),core=msg.split('（最終')[0],key=core;
     if(seen[key])return;seen[key]=1;
     var last=/最終\s*([0-9\/]+\s*[0-9:]*)/.exec(msg),h=/(\d+)時間経過/.exec(msg);
     var crit=String(a.severity)==='critical';
-    out.push({biz:bizOfAlert(msg),tone:crit?'red':'amber',level:crit?'CRITICAL':'注意',title:core,
+    out.push({biz:bizOfAlert(msg),tone:crit?'red':'amber',level:crit?'要対応':'注意',title:core,
       num:h?Math.floor(+h[1]/24)+'日':'',meta:(last?'最終 '+last[1].trim():'検知 '+(a.since||''))+(h?' ・ '+Math.floor(+h[1]/24)+'日継続':'')});
   });
-  [['kirei','kirei_latest','ブログ更新が止まっている'],['aokae','aokae_latest','記事更新が止まっている']].forEach(function(x){
+  (D2.stuck||[]).forEach(function(q){out.push({biz:bizOfProp(q.tenant),tone:'red',level:'要対応',title:'投稿できていない：'+q.title,num:'',meta:q.platform+' ・ 承認 '+q.since+(q.transient?' ・ 投稿先の一時的なエラー':q.error?' ・ エラーあり':'')});});
+  [['kirei','kirei_latest','ブログの自動作成は停止中'],['aokae','aokae_latest','記事の自動作成は停止中']].forEach(function(x){
     var d=days(st[x[1]]);if(d!==null&&d>14)out.push({biz:x[0],tone:'amber',level:'注意',title:x[2],num:d+'日',meta:'最新 '+st[x[1]]+' ・ '+d+'日経過'});
   });
-  (D1.cron||[]).forEach(function(c){if(c.status!=='succeeded')out.push({biz:'ops',tone:'red',level:'CRITICAL',title:'cron失敗：'+c.job,num:'',meta:(c.t||'')+' ・ '+c.status});});
+  (D1.cron||[]).forEach(function(c){if(c.status!=='succeeded')out.push({biz:'ops',tone:'red',level:'要対応',title:'cron失敗：'+c.job,num:'',meta:(c.t||'')+' ・ '+c.status});});
   out.sort(function(a,b){return(a.tone==='red'?0:1)-(b.tone==='red'?0:1);});
   return out;
 }
@@ -104,7 +122,7 @@ function statusOf(b,iss){
   var mine=iss.filter(function(i){return i.biz===b;});
   if(mine.some(function(i){return i.tone==='red';}))return['red','要対応'];
   if(mine.length)return['amber','注意'];
-  if(b==='soccer')return['grey','数字未接続'];
+  if(b==='soccer'&&!D2.soccer)return['grey','数字を取得できません'];
   return['green','正常'];
 }
 function notesOf(b){return(D1.notes||[]).filter(function(n){return b==='all'||bizOfNote(n.category)===b;});}
@@ -113,17 +131,30 @@ function keyNum(b){
   if(b==='salonrink')return[st.diag==null?'-':st.diag,'診断 累計（24h: '+(st.diag_24h||0)+'）'];
   if(b==='kirei')return[st.hpb_total==null?'-':st.hpb_total,'HPB予約 累計'];
   if(b==='aokae')return[(st.aokae_articles==null?'-':st.aokae_articles)+'本','記事（最新 '+(st.aokae_latest||'-')+'）'];
+  if(b==='soccer'&&D2.soccer)return[D2.soccer.open,'これからの募集（クラブ '+D2.soccer.clubs+'）'];
   if(b==='soccer'){var p1=notesOf('soccer').filter(function(n){return n.status==='doing'&&n.priority===1;}).length;return['P1 '+p1+'件','進行中の最優先'];}
   var ok=cr.filter(function(c){return c.status==='succeeded';}).length;return[ok+' / '+cr.length,'cron 正常'];
 }
 
 function propCard(p,pending){
   var h='<div class="prop"><span class="k">提案 ・ '+esc(NAME[bizOfProp(p.biz)])+' ・ '+esc(p.code||'')+' ・ '+esc(pending?p.created:p.decided)+'</span><span class="t">'+esc(p.title)+'</span>';
-  if(p.detail)h+='<span class="d">'+esc(p.detail)+'</span>';
-  if(pending)h+='<div class="btns"><button type="button" class="ok" data-prop="'+esc(p.id)+'" data-act="approve">承認</button><button type="button" class="ng" data-prop="'+esc(p.id)+'" data-act="reject">否認</button></div>';
-  else h+='<div class="wait green">承認済み ・ 実行待ち</div>';
+  if(p.detail){
+    // 「---」より後ろは、用意してある中身（折りたたみ＋コピー）
+    var dt=String(p.detail).split('\n---\n');
+    h+='<span class="d">'+esc(dt[0])+'</span>';
+    if(dt[1])h+='<details class="body" data-open="'+esc(p.id)+'"'+(OPEN[p.id]?' open':'')+'><summary>用意した中身を見る</summary><div class="d">'+esc(dt.slice(1).join('\n'))+'</div><button type="button" class="cp" data-copy="'+esc(p.id)+'">中身をコピー</button></details>';
+  }
+  if(pending)h+=btns('proposal',p.id,'否認');
+  else h+='<div class="wait green">承認済み ・ 作業待ち</div>';
   return h+'</div>';
 }
+function btns(type,id,ng){
+  var w=WAIT[id];
+  if(w)return'<div class="undo '+(w.act==='approve'?'green':'grey')+'" role="status"><span>'+(w.sent?'送信中…':(w.act==='approve'?'承認します':ng+'します')+'（'+w.left+'秒）')+'</span>'+(w.sent?'':'<button type="button" class="cp" data-undo="'+esc(id)+'">取り消す</button>')+'</div>';
+  return(FAIL[id]?'<div class="wait red" role="alert">'+esc(FAIL[id])+'</div>':'')+'<div class="btns"><button type="button" class="ok" data-kind="'+type+'" data-id="'+esc(id)+'" data-act="approve">承認</button><button type="button" class="ng" data-kind="'+type+'" data-id="'+esc(id)+'" data-act="reject">'+ng+'</button></div>';
+}
+function pend(){return((D2.proposals||{}).pending||[]);}
+function waitCount(){var c=0,pc=(D2.proposals||{}).pending_counts||{};Object.keys(pc).forEach(function(k){c+=pc[k];});return c+(D2.sns_drafts||[]).length;}
 function propsBlock(b){
   var P=D2.proposals;if(!P)return'';
   var pen=(P.pending||[]).filter(function(p){return b==='all'||bizOfProp(p.biz)===b;});
@@ -132,7 +163,7 @@ function propsBlock(b){
   var cnt=0,pc=P.pending_counts||{};Object.keys(pc).forEach(function(k){if(b==='all'||bizOfProp(k)===b)cnt+=pc[k];});
   var h='<section><h2>追加・改善の提案（未決 '+cnt+'件'+(cnt>pen.length?' ・ 新しい順に'+pen.length+'件を表示':'')+'）</h2>';
   h+=pen.length?'<div class="props">'+pen.map(function(p){return propCard(p,true);}).join('')+'</div>':'<p class="muted">未決の提案はありません。</p>';
-  if(app.length)h+='<h2 style="margin-top:20px">承認済み ・ 実行待ち</h2><div class="props">'+app.map(function(p){return propCard(p,false);}).join('')+'</div>';
+  if(app.length)h+='<h2 style="margin-top:20px">承認済み ・ 作業待ち</h2><div class="props">'+app.map(function(p){return propCard(p,false);}).join('')+'</div>';
   return h+'</section>';
 }
 function alertsBlock(list){
@@ -168,13 +199,22 @@ function cronBlock(){
 }
 function snsBlock(){
   var dr=D2.sns_drafts||[];
-  var h='<div class="card"><h3>SNS下書き（承認するとcronが投稿）</h3>';
-  if(!dr.length)return h+'<p class="muted">下書きはありません。</p></div>';
-  return h+'<div class="props">'+dr.map(function(x){return'<div class="prop"><span class="k">'+esc(x.platform)+' / '+esc(x.tenant)+' / '+esc(x.created)+'</span><span class="t">'+esc(x.title)+'</span><span class="d">'+esc(x.body)+'</span>'+(x.media_url?'<img src="'+esc(x.media_url)+'" alt="" style="max-width:200px;border-radius:6px">':'')+'<div class="btns"><button type="button" class="ok" data-sns="'+esc(x.id)+'" data-act="approve">承認</button><button type="button" class="ng" data-sns="'+esc(x.id)+'" data-act="reject">却下</button></div></div>';}).join('')+'</div></div>';
+  if(!dr.length)return'<p class="muted">SNSの下書きはありません。</p>';
+  return'<div class="props">'+dr.map(function(x){return'<div class="prop"><span class="k">'+esc(x.platform)+' ・ '+esc(NAME[x.tenant]||x.tenant)+'</span><span class="t">'+esc(x.title)+'</span><span class="d">'+(x.scheduled?(x.late?'予定日を過ぎています：':'投稿予定：')+esc(x.scheduled):'投稿日は未設定')+'</span><div class="sns">'+(x.media_url?'<a href="'+esc(x.media_url)+'" target="_blank" rel="noopener"><img src="'+esc(x.media_url)+'" alt="'+esc(x.title)+'の画像" loading="lazy"></a>':'')+'<div style="white-space:pre-wrap;font-size:13px;line-height:1.7">'+esc(x.body)+'</div></div>'+btns('sns',x.id,'却下')+'</div>';}).join('')+'</div>';
+}
+function viewOk(){
+  if(!D2.stats)return'<p class="muted">読み込み中です。</p>';
+  var P=D2.proposals||{},pen=pend(),app=P.approved||[],n=waitCount();
+  var h='<section><h3 style="font-size:20px">承認待ち '+n+'件</h3><p class="muted" style="margin:0">承認を押して5秒以内なら取り消せます。提案は、承認後にClaudeが作業します。SNSは承認すると予定日に投稿されます。</p></section>';
+  h+='<section><h2>SNSの投稿（'+(D2.sns_drafts||[]).length+'件）</h2>'+snsBlock()+'</section>';
+  h+='<section><h2>追加・改善の提案（'+(n-(D2.sns_drafts||[]).length)+'件）</h2>'+(pen.length?'<div class="props">'+pen.map(function(p){return propCard(p,true);}).join('')+'</div>':'<p class="muted">未決の提案はありません。</p>')+'</section>';
+  if(app.length)h+='<section><details class="more"><summary>承認済み ・ 作業待ち（最近の'+app.length+'件）</summary><div class="props">'+app.map(function(p){return propCard(p,false);}).join('')+'</div></details></section>';
+  return h;
 }
 
 function viewAll(iss){
-  var h='',first=iss[0],rest=iss.slice(1,4);
+  var h='',first=iss[0],rest=iss.slice(1,4),wc=waitCount();
+  if(wc)h+='<button type="button" class="ask" data-tab="ok">あなたの承認待ちが '+wc+'件あります<small>まとめて確認する</small></button>';
   h+='<div class="row">';
   if(first){
     var grp=iss.filter(function(i){return i.biz===first.biz&&i.tone===first.tone;}).slice(0,2);
@@ -184,7 +224,6 @@ function viewAll(iss){
     h+='<section class="hero green"><span class="k">いまの状態</span><span class="t">対応が必要なものはありません</span></section>';
   }
   h+='<section class="card next"><h2>次に見る</h2>'+(rest.length?rest.map(function(r,i){return'<div class="nx"><i class="'+r.tone+'">'+(i+2)+'</i><div><b>'+esc(NAME[r.biz])+'</b><span>'+esc(r.title)+'（'+esc(r.meta)+'）</span></div></div>';}).join(''):'<p class="muted">ほかに気になる点はありません。</p>')+'</section></div>';
-  h+=propsBlock('all');
   h+='<section><h2>事業の状態</h2><div class="tiles">'+BIZ.map(function(b){var s=statusOf(b[0],iss),k=keyNum(b[0]);return'<button type="button" class="tile" data-tab="'+b[0]+'"><span class="st '+s[0]+'">'+s[1]+'</span><span class="bx"><span class="nm">'+esc(b[1])+'</span><br><span class="nu">'+esc(k[0])+'</span><br><span class="lb">'+esc(k[1])+'</span></span></button>';}).join('')+'</div></section>';
   var p1=(D1.notes||[]).filter(function(n){return n.status==='doing'&&n.priority===1;}),stale=p1.filter(function(n){var d=days(n.updated);return d!==null&&d>=100;});
   if(stale.length)h+='<section class="strip amber"><b>'+stale.length+' / '+p1.length+'件</b><span>P1のうち'+stale.length+'件が100日以上、更新されていません</span></section>';
@@ -198,30 +237,49 @@ function viewBiz(b,iss){
   if(b==='salonrink')k=kpi('プロフィール登録',st.profiles)+kpi('診断 累計',st.diag,'24h: '+(st.diag_24h||0),!(st.diag_24h>0))+kpi('イベント 累計',st.events,'24h: '+(st.events_24h||0),!(st.events_24h>0))+(sp?kpi('売上 直近30日','¥'+(sp.rev_30d||0).toLocaleString(),(sp.charges_30d||0)+'件'):'')+kpi('占い有効 / 会員',st.fortune_active!==undefined?st.fortune_active+' / '+(st.premium||0):undefined)+kpi('AI相談 / 残クレジット',st.deep_advices!==undefined?st.deep_advices+' / '+(st.credits_sum||0):undefined);
   if(b==='kirei')k=kpi('HPB予約 累計',st.hpb_total)+kpi('ブログ記事',st.kirei_articles!==undefined?st.kirei_articles+'本':undefined,'最新 '+(st.kirei_latest||'-'));
   if(b==='aokae')k=kpi('記事',st.aokae_articles!==undefined?st.aokae_articles+'本':undefined,'最新 '+(st.aokae_latest||'-'))+kpi('BASE商品（公開）',st.base_items);
+  if(b==='soccer'&&D2.soccer)k=kpi('公開中のクラブ',D2.soccer.clubs)+kpi('これからの募集',D2.soccer.open)+kpi('コラム',D2.soccer.articles+'本','最新 '+D2.soccer.latest);
   if(b==='ops')k=kpi('SNS下書き',(s2.sns_draft_count||0)+'件')+kpi('承認待ち',(s2.approval_count||0)+'件')+kpi('アラート 累計',(s2.alert_count||0)+'件')+kpi('最終診断',s2.last_diagnosis||'なし')+kpi('最終操作',s2.last_event||'なし');
   h+=k?'<section class="kpis">'+k+'</section>':'<p class="dash">この事業の数字は、まだダッシュボードにつながっていません。</p>';
   var left='';
   if(b==='salonrink')left=funnelBlock()+kindsBlock();
-  if(b==='ops')left=cronBlock()+snsBlock();
+  if(b==='ops')left=cronBlock();
   h+='<div class="cols">'+(left?'<div class="cl">'+left+'</div>':'')+tasksBlock(b)+'</div>';
   return h;
 }
 function render(){
   var iss=issues();
-  $('tabs').innerHTML='<button type="button" class="tab'+(tab==='all'?' on':'')+'" data-tab="all">全体</button>'+BIZ.map(function(b){var m=iss.filter(function(i){return i.biz===b[0];}),red=m.some(function(i){return i.tone==='red';});return'<button type="button" class="tab'+(tab===b[0]?' on':'')+'" data-tab="'+b[0]+'">'+esc(b[1])+(m.length?'<span class="bd '+(red?'red':'amber')+'">'+m.length+'</span>':'')+'</button>';}).join('');
-  $('app').innerHTML=tab==='all'?viewAll(iss):viewBiz(tab,iss);
+  $('tabs').innerHTML='<button type="button" class="tab'+(tab==='all'?' on':'')+'" data-tab="all">全体</button><button type="button" class="tab'+(tab==='ok'?' on':'')+'" data-tab="ok">承認'+(waitCount()?'<span class="bd red">'+waitCount()+'</span>':'')+'</button>'+BIZ.map(function(b){var m=iss.filter(function(i){return i.biz===b[0];}),red=m.some(function(i){return i.tone==='red';});return'<button type="button" class="tab'+(tab===b[0]?' on':'')+'" data-tab="'+b[0]+'">'+esc(b[1])+(m.length?'<span class="bd '+(red?'red':'amber')+'">'+m.length+'</span>':'')+'</button>';}).join('');
+  var bar=$('tabs'),sx=bar.scrollLeft;
+  $('app').innerHTML=tab==='all'?viewAll(iss):tab==='ok'?viewOk():viewBiz(tab,iss);
+  bar.scrollLeft=sx;
 }
-function decide(type,id,action,btn){
-  btn.disabled=true;btn.textContent='処理中…';
-  fetch(SB+'ops-console'+Q,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:type,id:id,action:action})})
-   .then(function(r){return r.json();}).then(function(r){if(r&&r.ok)load2();else{btn.disabled=false;btn.textContent='失敗';}})
-   .catch(function(){btn.disabled=false;btn.textContent='失敗';});
+function decide(type,id,act){
+  if(WAIT[id])return;
+  delete FAIL[id];
+  var w=WAIT[id]={act:act,left:5};
+  w.timer=setInterval(function(){w.left--;if(w.left>0)return render();clearInterval(w.timer);w.sent=true;render();send(type,id,act);},1000);
+  render();
 }
+function send(type,id,act){
+  fetch(SB+'ops-console'+Q,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:type,id:id,action:act})})
+   .then(function(r){return r.json();}).then(function(r){
+     if(!(r&&r.ok))throw new Error((r&&r.error)||'');
+     return load2();
+   }).catch(function(e){FAIL[id]=/already decided/.test(String(e))?'すでに処理済みです。画面を更新してください。':'送信できませんでした。もう一度押してください。';})
+   .then(function(){delete WAIT[id];render();});
+}
+document.addEventListener('toggle',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-open');if(k)OPEN[k]=e.target.open;},true);
 document.addEventListener('click',function(e){
-  var t=e.target&&e.target.closest?e.target.closest('[data-tab],[data-prop],[data-sns]'):null;if(!t)return;
-  if(t.hasAttribute('data-prop'))return decide('proposal',t.getAttribute('data-prop'),t.getAttribute('data-act'),t);
-  if(t.hasAttribute('data-sns'))return decide('sns',t.getAttribute('data-sns'),t.getAttribute('data-act'),t);
+  var t=e.target&&e.target.closest?e.target.closest('[data-tab],[data-kind],[data-undo],[data-copy]'):null;if(!t)return;
+  if(t.hasAttribute('data-kind'))return decide(t.getAttribute('data-kind'),t.getAttribute('data-id'),t.getAttribute('data-act'));
+  if(t.hasAttribute('data-undo')){var u=t.getAttribute('data-undo'),w=WAIT[u];if(w&&!w.sent){clearInterval(w.timer);delete WAIT[u];render();}return;}
+  if(t.hasAttribute('data-copy')){
+    var c=t.previousElementSibling.textContent;
+    if(!navigator.clipboard){t.textContent='長押しで選択してください';return;}
+    navigator.clipboard.writeText(c).then(function(){t.textContent='コピーしました';},function(){t.textContent='長押しで選択してください';});return;
+  }
   tab=t.getAttribute('data-tab');try{history.replaceState(null,'','#'+tab);}catch(x){}render();window.scrollTo(0,0);
+  var on=document.querySelector('.tab.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'});
 });
 function load1(){
   return fetch(SB+'vault-dashboard'+Q).then(function(r){
@@ -234,7 +292,7 @@ function load2(){
   return fetch(SB+'ops-console'+Q).then(function(r){return r.json();}).then(function(d){D2=(d&&!d.error)?d:{};if($('err').textContent==='アラート・提案の読み込みに失敗しました')$('err').textContent='';render();})
   .catch(function(){$('err').textContent='アラート・提案の読み込みに失敗しました';});
 }
-load1();load2();setInterval(function(){if(document.querySelector('#app details.nt[open]'))return;load1();load2();},300000);
+load1();load2();setInterval(function(){if(document.querySelector('#app details[open]')||Object.keys(WAIT).length)return;load1();load2();},300000);
 })();
 </script>
 </body></html>
