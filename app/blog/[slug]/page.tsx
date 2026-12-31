@@ -1,3 +1,4 @@
+import type React from "react";
 import { getPostBySlug, getAllPosts } from "@/lib/blog";
 import { getBlogPostFromDb, getAllBlogPostsFromDb } from "@/lib/blog-db";
 import { MDXRemote } from "next-mdx-remote/rsc";
@@ -6,6 +7,18 @@ import Link from "next/link";
 import BlogViewCounter from "@/components/BlogViewCounter";
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+
+// 表は記号のまま出ないように整形し、スマホでは横に動かせるようにする
+const tableCell = { border: "1px solid #e0d8cf", padding: "0.6rem 0.75rem", verticalAlign: "top" as const, lineHeight: 1.7 };
+const mdComponents = {
+  table: (props: React.ComponentProps<"table">) => (
+    <div tabIndex={0} role="region" aria-label="比較表" style={{ overflowX: "auto", margin: "1.25rem 0" }}>
+      <table style={{ borderCollapse: "collapse", width: "100%", minWidth: "520px", fontSize: "0.88rem" }}>{props.children}</table>
+    </div>
+  ),
+  th: (props: React.ComponentProps<"th">) => <th style={{ ...tableCell, background: "#f7f5f2", textAlign: "left", fontWeight: 700 }}>{props.children}</th>,
+  td: (props: React.ComponentProps<"td">) => <td style={tableCell}>{props.children}</td>,
+};
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -91,12 +104,12 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       <div style={{ lineHeight:2.1, fontSize:"0.95rem", color:"#222" }}>
         {dbPost ? (
           <div className="prose-custom">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+            <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
               {post.content}
             </ReactMarkdown>
           </div>
         ) : (
-          <MDXRemote source={post.content} />
+          <MDXRemote source={post.content} components={mdComponents} options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }} />
         )}
       </div>
 

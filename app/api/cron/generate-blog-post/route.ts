@@ -35,16 +35,16 @@ interface CronResponse {
 
 const ARTICLE_TITLES: ArticleTitle[] = [
   // クラスタ1: 競合比較(5本)
-  { id: 'salonrink-vs-repitte', title: 'SalonRink vs Repitte: AI機能を徹底比較', cluster: '競合比較' },
-  { id: 'salonrink-vs-salobo', title: 'SalonRink vs サロボ: 月額料金の違い', cluster: '競合比較' },
+  { id: 'salonrink-vs-repitte', title: 'AIカルテの選び方: 機能で見る2つのタイプ', cluster: '競合比較' },
+  { id: 'salonrink-vs-salobo', title: 'AIカルテの料金の比べ方: 月額以外に見るポイント', cluster: '競合比較' },
   { id: 'hotpepper-vs-saas', title: 'HotPepper Beauty とサロン向けSaaSの違い', cluster: '競合比較' },
-  { id: 'salonrink-vs-lime', title: 'LiME と SalonRink: どっちが使いやすい?', cluster: '競合比較' },
+  { id: 'salonrink-vs-lime', title: 'AIカルテはどれが使いやすい? 選ぶときの確認ポイント', cluster: '競合比較' },
   { id: 'free-vs-paid-karte', title: '無料カルテツール5選 vs 有料SaaS、本当のコスパは?', cluster: '競合比較' },
 
   // クラスタ2: ノウハウ系(5本)
-  { id: 'ai-karte-time-saving', title: 'AI カルテで月25時間取り戻す具体的な方法', cluster: 'ノウハウ' },
+  { id: 'ai-karte-time-saving', title: 'AIカルテでカルテ業務の時間を減らす具体的な方法', cluster: 'ノウハウ' },
   { id: 'line-pre-counseling', title: 'LINE 事前カウンセリングの始め方完全ガイド', cluster: 'ノウハウ' },
-  { id: 'repeat-rate-up', title: 'リピート率を30%上げる顧客記録術', cluster: 'ノウハウ' },
+  { id: 'repeat-rate-up', title: 'リピートにつながる顧客記録術: 残すべき5つの項目', cluster: 'ノウハウ' },
   { id: 'beautician-dx', title: '美容師のための DX 入門: 何から始める?', cluster: 'ノウハウ' },
   { id: 'unit-price-up', title: '客単価を上げる施策とカルテ活用法', cluster: 'ノウハウ' },
 
@@ -130,7 +130,7 @@ async function generateArticle(title: string, slug: string, cluster: string): Pr
 
 ## サロンの予約・顧客管理を仕組み化しませんか
 
-予約管理やカルテ管理に毎日時間を取られていませんか。AOKAE合同会社が運営するサービスなら、現場で実際に回っている予約・顧客管理の仕組みを、初期費用0円・14日間無料でお試しいただけます。
+予約管理やカルテ管理に毎日時間を取られていませんか。AOKAE合同会社が運営するサービスなら、現場で実際に回っている予約・顧客管理の仕組みを、初期費用0円・月額0円の「PASS」から始められます。
 
 - 無料で試す: https://salonrink.com/register
 - LINEで相談する: https://lin.ee/UDNlEOAA
