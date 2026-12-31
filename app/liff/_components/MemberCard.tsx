@@ -2,12 +2,12 @@
 
 import { useState } from 'react'
 import { PASS_TOKENS as T } from './PassCard'
+import PassNavLink from './PassNavLink'
 import PassReserveButton, { PassReserveEditLink } from './PassReserveButton'
 import {
   expiryLabel,
   isExpiringSoon,
   passDateLabel,
-  PASS_SALON_NAME,
   type PassHistoryRow,
   type PassLinked,
 } from '../_lib/passApi'
@@ -70,6 +70,14 @@ export default function MemberCard({ data }: { data: PassLinked }) {
         <PassReserveButton data={data} />
         {data.reserve_source !== 'salon' && <PassReserveEditLink data={data} />}
       </div>
+      {!points && (
+        <PassNavLink
+          href="/liff/pass/memo"
+          style={{ ...card, minHeight: '60px', padding: '0 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '16px', fontWeight: 700 }}
+        >
+          来店前に希望を伝える <span aria-hidden>›</span>
+        </PassNavLink>
+      )}
       {points && (
         <>
           <div role="tablist" style={{ display: 'flex', borderBottom: `1px solid ${T.line}` }}>
@@ -122,7 +130,7 @@ function Card({ data, points }: { data: PassLinked; points: boolean }) {
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '10px' }}>
-        <span style={{ fontFamily: serif, fontSize: '20px', fontWeight: 500 }}>{PASS_SALON_NAME}</span>
+        <span style={{ fontFamily: serif, fontSize: '20px', fontWeight: 500 }}>{data.salon_name}</span>
         <span style={{ fontSize: '14px', color: '#D9BE94' }}>会員証</span>
       </div>
       {points ? (

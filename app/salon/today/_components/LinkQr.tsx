@@ -24,11 +24,15 @@ function readIssue(data: unknown): { token: string; expiresAt: number | null } |
 
 async function issue(customerId: string): Promise<Issued | { error: string }> {
   // TODO: 引数名 p_customer_id は pass_today の命名（p_salon_id）に合わせた推定
-  const { data, error } = await createClient().rpc('pass_link_issue', { p_customer_id: customerId })
+  const supabase = createClient()
+  const { data: customer } = await supabase.from('customers').select('salons(salon_code)').eq('id', customerId).maybeSingle()
+  const code = (customer?.salons as unknown as { salon_code: string | null } | null)?.salon_code
+  if (!code) return { error: 'お店のコードを確認できませんでした' }
+  const { data, error } = await supabase.rpc('pass_link_issue', { p_customer_id: customerId })
   if (error) return { error: error.message }
   const r = readIssue(data)
   if (!r) return { error: 'トークンを受け取れませんでした' }
-  const url = `${MINIAPP_URL}?t=${encodeURIComponent(r.token)}`
+  const url = `${MINIAPP_URL}?salon=${code}&t=${encodeURIComponent(r.token)}`
   const qr = await QRCode.toDataURL(url, { margin: 1, width: 448, errorCorrectionLevel: 'M' })
   return { qr, expiresAt: r.expiresAt ?? Date.now() + TOKEN_TTL_MS }
 }

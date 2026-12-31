@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import PassNavLink from './PassNavLink'
-import { fetchPass, PASS_SALON_NAME, type PassGet, type PassLinked } from '../_lib/passApi'
+import { fetchPass, type PassGet, type PassLinked } from '../_lib/passApi'
 
 export const PASS_TOKENS = {
   bg: '#F3EEE5',
@@ -99,16 +99,16 @@ export function PassCardView({ data, linkHref }: { data: PassGet; linkHref: stri
             textOverflow: 'ellipsis',
           }}
         >
-          {PASS_SALON_NAME} 会員証
+          {data.salon_name} 会員証
         </span>
       </div>
 
-      <UnlinkedBody href={linkHref} />
+      <UnlinkedBody href={linkHref} join={data.self_join} points={data.points_enabled} />
     </div>
   )
 }
 
-function UnlinkedBody({ href }: { href: string }) {
+function UnlinkedBody({ href, join, points }: { href: string; join: boolean; points: boolean }) {
   return (
     <div
       style={{
@@ -121,14 +121,16 @@ function UnlinkedBody({ href }: { href: string }) {
       }}
     >
       <span style={{ fontSize: '16px', lineHeight: 1.75 }}>
-        お店の会員情報と連携すると、会員証と前回のカラーが見られます。
+        {join ? 'お名前だけで登録できます。紙のカードはいりません。' : 'お店の会員情報と連携すると、会員証と前回のカラーが見られます。'}
       </span>
       <PassNavLink href={href} style={primaryButton}>
-        お店の会員情報と連携する
+        {join ? '会員証を作る' : 'お店の会員情報と連携する'}
       </PassNavLink>
-      <span style={{ fontSize: '14px', color: T.sub, lineHeight: 1.7 }}>
-        紙のポイントカードをお持ちの方には、移行の特典ポイントがあります
-      </span>
+      {points && (
+        <span style={{ fontSize: '14px', color: T.sub, lineHeight: 1.7 }}>
+          紙のポイントカードをお持ちの方には、移行の特典ポイントがあります
+        </span>
+      )}
     </div>
   )
 }

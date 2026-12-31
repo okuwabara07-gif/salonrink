@@ -286,7 +286,7 @@ export default function KireiturumiPage() {
             <div style={styles.featureIcon}>📝</div>
             <h3 style={styles.featureTitle}>来店前メモ</h3>
             <p style={styles.featureDesc}>
-              気になることを来店前にLINEで書いておけます。お店は当日の来店一覧で確認できます。
+              気になることを来店前にLINEで書いておけます。お店は管理画面で確認できます。
             </p>
           </div>
         </div>
@@ -301,10 +301,9 @@ export default function KireiturumiPage() {
             <div style={styles.planPrice}>0円</div>
             <div style={styles.featureList}>
               ✅ LINE会員証<br />
-              ✅ ポイント・ポイント履歴<br />
               ✅ 来店前メモ<br />
               ✅ 髪の記録<br />
-              ✅ 当日の来店一覧
+              ✅ 店頭QRと会員一覧
             </div>
           </div>
           <div style={styles.pricingCard(false)}>

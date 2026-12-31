@@ -106,7 +106,7 @@ export function Icon({ name, size = 22 }: { name: string; size?: number }) {
 }
 
 
-export type SalonNavKey = 'today' | 'settings' | 'stats' | 'import' | 'requests'
+export type SalonNavKey = 'qr' | 'today' | 'settings' | 'stats' | 'import' | 'requests'
 
 const NAV: { icon: string; label: string; href: string; key?: SalonNavKey; isNew?: boolean }[] = [
   { icon: 'home', label: 'ホーム', href: '/dashboard' },
@@ -119,6 +119,7 @@ const NAV: { icon: string; label: string; href: string; key?: SalonNavKey; isNew
 ]
 
 const PASS_SUB: { label: string; href: string; key: SalonNavKey }[] = [
+  { label: '店頭QRと会員一覧', href: '/salon/qr', key: 'qr' },
   { label: '会員証の申し込み', href: '/salon/requests', key: 'requests' },
   { label: 'PASS設定', href: '/salon/pass/settings', key: 'settings' },
   { label: 'CSV取り込み', href: '/salon/import', key: 'import' },

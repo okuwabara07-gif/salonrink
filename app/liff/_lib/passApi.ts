@@ -1,10 +1,8 @@
 // pass-liff のレスポンス契約。docs/pass/pass-liff-api.md と 1:1 で対応させること。
 import { lineToken } from './lineToken'
 import { SR_FUNCTIONS_BASE } from './mycarteTypes'
+import { passSalonCode } from './passSalon'
 
-export const PASS_SALON_CODE = 'kirei-tsurumi'
-// pass-liff は店名を返さないため、salon_code を固定している間はここで持つ
-export const PASS_SALON_NAME = 'キレイ鶴見店'
 
 export type PassReward = { name: string; points_required: number }
 
@@ -29,6 +27,9 @@ export type PassUserReserve = { salon_name: string | null; reserve_url: string }
 
 /** 連携の有無に関わらず get が返す予約先まわりの項目 */
 type PassReserveFields = {
+  salon_name: string
+  /** 名前だけで会員登録できるお店か */
+  self_join: boolean
   reserve_url: string | null
   reserve_source: PassReserveSource
   user_reserve: PassUserReserve | null
@@ -63,8 +64,8 @@ export type PassLinked = {
 export type PassGet = PassUnlinked | PassLinked
 
 export type PassLinkResult =
-  | { ok: true; linked: true; method: 'token' | 'manual' | 'existing'; customer_id?: string; balance: number; migration_points: number }
-  | { ok: true; linked: false; reason: 'token_invalid' | 'not_found' | 'ambiguous' | 'missing_params' | 'too_many' }
+  | { ok: true; linked: true; method: 'token' | 'manual' | 'existing' | 'join'; customer_id?: string; balance: number; migration_points: number }
+  | { ok: true; linked: false; reason: 'token_invalid' | 'not_found' | 'ambiguous' | 'missing_params' | 'too_many' | 'not_available' }
 
 export type PassMemoChoice = 'same' | 'brighter' | 'gray_concern' | 'photo'
 
@@ -80,7 +81,7 @@ async function callPass<T>(body: Record<string, unknown>): Promise<T> {
   const res = await fetch(`${SR_FUNCTIONS_BASE}/pass-liff`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ salon_code: PASS_SALON_CODE, line_access_token: lineToken(), ...body }),
+    body: JSON.stringify({ salon_code: passSalonCode(), line_access_token: lineToken(), ...body }),
   })
   const data: unknown = await res.json().catch(() => null)
   if (!res.ok || !data || typeof data !== 'object' || !('ok' in data)) {
@@ -102,6 +103,11 @@ export function linkPass(
   params: { token: string } | { name: string; phone4: string },
 ): Promise<PassLinkResult> {
   return callPass<PassLinkResult>({ action: 'link', line_user_id: lineUserId, ...params })
+}
+
+/** 名前だけの会員登録（self_join のお店） */
+export function joinPass(lineUserId: string, name: string): Promise<PassLinkResult> {
+  return callPass<PassLinkResult>({ action: 'join', line_user_id: lineUserId, name })
 }
 
 export function sendPassMemo(

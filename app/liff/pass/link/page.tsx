@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import PassNavLink from '../../_components/PassNavLink'
 import { PASS_TOKENS as T } from '../../_components/PassCard'
 import { PassHeader, PassNotice, PassPage } from '../../_components/PassHeader'
-import { linkPass, PASS_SALON_NAME, type PassLinkResult } from '../../_lib/passApi'
+import { fetchPass, joinPass, linkPass, type PassLinkResult } from '../../_lib/passApi'
 import { PASS_OUTSIDE_MESSAGE, usePassUser } from '../../_lib/usePassUser'
 
 type View =
@@ -44,7 +44,7 @@ function toView(r: PassLinkResult): View {
   if (r.linked) return { kind: 'done', balance: r.balance, bonus: r.migration_points ?? 0 }
   if (r.reason === 'token_invalid') return { kind: 'token_invalid' }
   if (r.reason === 'too_many') return { kind: 'too_many' }
-  if (r.reason === 'missing_params') return { kind: 'error' }
+  if (r.reason === 'missing_params' || r.reason === 'not_available') return { kind: 'error' }
   return { kind: 'not_found' }
 }
 
@@ -52,6 +52,7 @@ export default function PassLinkPage() {
   const user = usePassUser()
   const [view, setView] = useState<View>({ kind: 'checking' })
   const [name, setName] = useState('')
+  const [salon, setSalon] = useState({ name: '', join: false, points: false })
   const [digits, setDigits] = useState(['', '', '', ''])
   const [busy, setBusy] = useState(false)
   const digitRefs = useRef<(HTMLInputElement | null)[]>([])
@@ -59,14 +60,16 @@ export default function PassLinkPage() {
   useEffect(() => {
     if (user.status !== 'ready') return
     const token = new URLSearchParams(window.location.search).get('t')
-    if (!token) {
-      setView({ kind: 'form' })
-      return
-    }
     let cancelled = false
-    linkPass(user.userId, { token })
-      .then((r) => {
-        if (!cancelled) setView(toView(r))
+    const run = async (): Promise<View> => {
+      const d = await fetchPass(user.userId)
+      if (!cancelled) setSalon({ name: d.salon_name, join: d.self_join, points: d.points_enabled })
+      if (token) return toView(await linkPass(user.userId, { token }))
+      return d.linked ? { kind: 'done', balance: d.points_enabled ? d.balance : 0, bonus: 0 } : { kind: 'form' }
+    }
+    run()
+      .then((v) => {
+        if (!cancelled) setView(v)
       })
       .catch(() => {
         if (!cancelled) setView({ kind: 'error' })
@@ -77,13 +80,13 @@ export default function PassLinkPage() {
   }, [user.status, user.userId])
 
   const phone4 = digits.join('')
-  const canSubmit = name.trim().length > 0 && /^\d{4}$/.test(phone4) && !busy
+  const canSubmit = name.trim().length > 0 && (salon.join || /^\d{4}$/.test(phone4)) && !busy
 
   const submit = async () => {
     if (!canSubmit || user.status !== 'ready') return
     setBusy(true)
     try {
-      setView(toView(await linkPass(user.userId, { name: name.trim(), phone4 })))
+      setView(toView(await (salon.join ? joinPass(user.userId, name.trim()) : linkPass(user.userId, { name: name.trim(), phone4 }))))
     } catch {
       setView({ kind: 'error' })
     } finally {
@@ -137,9 +140,9 @@ export default function PassLinkPage() {
             ✓
           </div>
           <span style={{ textAlign: 'center', fontFamily: serif, fontSize: '22px', fontWeight: 500, lineHeight: 1.6 }}>
-            {PASS_SALON_NAME}の会員証と
+            {salon.name}の
             <br />
-            連携しました
+            {salon.join ? '会員証ができました' : '会員証と連携しました'}
           </span>
           {view.balance > 0 && (
             <div
@@ -163,9 +166,11 @@ export default function PassLinkPage() {
               )}
             </div>
           )}
-          <span style={{ fontSize: '15px', lineHeight: 1.7, color: T.sub, textAlign: 'center' }}>
-            お会計のポイントは、数日以内にこの会員証へ入ります。
-          </span>
+          {salon.points && (
+            <span style={{ fontSize: '15px', lineHeight: 1.7, color: T.sub, textAlign: 'center' }}>
+              お会計のポイントは、数日以内にこの会員証へ入ります。
+            </span>
+          )}
           <PassNavLink href="/liff/pass" style={{ ...primaryButton, marginTop: 'auto' }}>
             会員証を見る
           </PassNavLink>
@@ -262,13 +267,13 @@ export default function PassLinkPage() {
 
   return (
     <PassPage>
-      <PassHeader title="会員情報の連携" backHref="/liff/home" />
+      <PassHeader title={salon.join ? '会員証を作る' : '会員情報の連携'} backHref="/liff/home" />
       <div style={{ padding: '24px 20px 32px', display: 'flex', flexDirection: 'column', gap: '22px', flex: 1 }}>
         <span style={{ fontSize: '16px', lineHeight: 1.75 }}>
-          ご予約のときのお名前と、電話番号の下4桁を入力してください。
+          {salon.join ? `${salon.name}の会員証を作ります。お名前を入力してください。` : 'ご予約のときのお名前と、電話番号の下4桁を入力してください。'}
         </span>
         <label style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <span style={{ fontSize: '15px', fontWeight: 700 }}>お名前（漢字）</span>
+          <span style={{ fontSize: '15px', fontWeight: 700 }}>{salon.join ? 'お名前' : 'お名前（漢字）'}</span>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -287,6 +292,7 @@ export default function PassLinkPage() {
             }}
           />
         </label>
+        {!salon.join && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <span style={{ fontSize: '15px', fontWeight: 700 }}>電話番号の下4桁</span>
           <div style={{ display: 'flex', gap: '10px' }}>
@@ -318,8 +324,9 @@ export default function PassLinkPage() {
             ))}
           </div>
         </div>
+        )}
         <span style={{ fontSize: '14px', lineHeight: 1.7, color: T.sub }}>
-          入力した情報は、会員情報の照合にのみ使います。
+          {salon.join ? '入力したお名前は、お店の会員一覧に表示されます。' : '入力した情報は、会員情報の照合にのみ使います。'}
         </span>
         <button
           type="button"
@@ -327,7 +334,7 @@ export default function PassLinkPage() {
           onClick={() => void submit()}
           style={{ ...primaryButton, marginTop: 'auto', opacity: canSubmit ? 1 : 0.4 }}
         >
-          {busy ? '確認中…' : '連携する'}
+          {busy ? '確認中…' : salon.join ? '会員証を作る' : '連携する'}
         </button>
       </div>
     </PassPage>

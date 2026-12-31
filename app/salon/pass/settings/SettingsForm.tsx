@@ -78,6 +78,8 @@ export default function SettingsForm({ salonId, salonName }: { salonId: string; 
   const [programMsg, setProgramMsg] = useState<Msg>(null)
   const [rewardMsg, setRewardMsg] = useState<Msg>(null)
   const [reserveUrl, setReserveUrl] = useState('')
+  // ポイントは鶴見店だけの施策。使わない店には設定を出さない
+  const [points, setPoints] = useState(false)
   const [reserveMsg, setReserveMsg] = useState<Msg>(null)
   const [busy, setBusy] = useState<'program' | 'rewards' | 'reserve' | null>(null)
   const [nonce, setNonce] = useState(0)
@@ -88,7 +90,7 @@ export default function SettingsForm({ salonId, salonName }: { salonId: string; 
     Promise.all([
       supabase
         .from('pass_programs')
-        .select('yen_per_point, next_booking_bonus, expiry_months, include_retail, migration_bonus_points, reserve_url')
+        .select('yen_per_point, next_booking_bonus, expiry_months, include_retail, migration_bonus_points, reserve_url, points_enabled')
         .eq('salon_id', salonId)
         .maybeSingle(),
       supabase
@@ -112,6 +114,7 @@ export default function SettingsForm({ salonId, salonName }: { salonId: string; 
         migration_bonus_points: String(d?.migration_bonus_points ?? 5),
       })
       setReserveUrl((d?.reserve_url as string | null) ?? '')
+      setPoints(d?.points_enabled === true)
       setRewards(
         (r.data ?? []).map((x) => ({
           id: x.id as string,
@@ -174,7 +177,7 @@ export default function SettingsForm({ salonId, salonName }: { salonId: string; 
     if (error) {
       setReserveMsg({ kind: 'error', text: `保存できませんでした（${error.message}）` })
     } else if (!data?.length) {
-      setReserveMsg({ kind: 'error', text: '先に「ポイント規定」を保存してから、もう一度お試しください。' })
+      setReserveMsg({ kind: 'error', text: '保存先が見つかりませんでした。お問い合わせください。' })
     } else {
       setReserveUrl(url)
       setReserveMsg({ kind: 'ok', text: url ? '保存しました' : '予約ページのURLを削除しました' })
@@ -232,7 +235,7 @@ export default function SettingsForm({ salonId, salonName }: { salonId: string; 
         {loadError && <span style={{ color: C.error }}>設定を読み込めませんでした（{loadError}）</span>}
         {!loadError && (!program || !rewards) && <span style={{ color: C.weak }}>読み込み中…</span>}
 
-        {program && (
+        {points && program && (
           <section style={{ ...card, width: '1100px', maxWidth: '100%', boxSizing: 'border-box' }}>
             <strong style={{ fontSize: '15px', fontWeight: 900 }}>ポイント規定</strong>
             <RuleRow k="購入ポイント" sub="税込会計額・端数切り捨て">
@@ -281,7 +284,7 @@ export default function SettingsForm({ salonId, salonName }: { salonId: string; 
           </section>
         )}
 
-        {rewards && (
+        {points && rewards && (
           <section style={{ ...card, width: '1100px', maxWidth: '100%', boxSizing: 'border-box' }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
               <strong style={{ fontSize: '15px', fontWeight: 900 }}>特典</strong>

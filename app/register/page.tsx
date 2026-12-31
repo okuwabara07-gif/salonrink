@@ -119,7 +119,7 @@ function RegisterFormContent() {
               </p>
               <div style={{display:'flex',flexDirection:'column',gap:12,marginBottom:24}}>
                 <a href="https://lin.ee/UDNlEOAA" target="_blank" rel="noopener noreferrer" style={{display:'block',padding:'12px 20px',borderRadius:6,background:'#00B900',color:'#fff',textDecoration:'none',fontSize:13,fontFamily:'sans-serif',textAlign:'center',fontWeight:500}}>LINE公式アカウントと連携する →</a>
-                <a href="/dashboard" style={{display:'block',padding:'12px 20px',borderRadius:6,background:'#1A1018',color:'#FAF6EE',textDecoration:'none',fontSize:13,fontFamily:'sans-serif',textAlign:'center',fontWeight:500}}>ダッシュボードへ →</a>
+                <a href="/salon/qr" style={{display:'block',padding:'12px 20px',borderRadius:6,background:'#1A1018',color:'#FAF6EE',textDecoration:'none',fontSize:13,fontFamily:'sans-serif',textAlign:'center',fontWeight:500}}>店頭QRを印刷する →</a>
               </div>
               <p style={{fontSize:12,color:'#888',lineHeight:1.8,marginBottom:8}}>AIなどの有料プランは準備中です。欲しい機能があれば、LINEでお聞かせください。</p>
             </>
@@ -253,7 +253,7 @@ function RegisterFormContent() {
               <p style={{margin:'4px 0',fontSize:13}}>サロン名：{form.salonName}</p>
               <p style={{margin:'4px 0',fontSize:13}}>担当者：{form.ownerName}</p>
               <p style={{margin:'4px 0',fontSize:13}}>メール：{authUser?.email}</p>
-              <p style={{margin:'4px 0',fontSize:13}}>プラン：PASS 0円（LINE会員証・ポイント・来店前メモ・当日の来店一覧）</p>
+              <p style={{margin:'4px 0',fontSize:13}}>プラン：PASS 0円（LINE会員証・店頭QR・会員一覧・来店前メモ）</p>
             </div>
 
             <div style={{display:'flex',gap:12}}>

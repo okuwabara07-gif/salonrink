@@ -1,0 +1,152 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+// pass-liff v5 (2026-12-31): SalonRink PASS 客側API。action: get | link | join | memo | set_reserve
+// v5: 店名と「名前だけで登録できるか」を返す。join（名前だけの会員登録）を追加。
+// v4: LINEのアクセストークンをLINEに照会し、本人のIDだけを使う（送られてきた line_user_id は信用しない）。link は name（漢字可）を受け取る。
+// アプリ版は端末で作った推測できないID（app:UUID）をそのまま使う。
+
+const DEFAULT_SALON_CODE = "kirei-tsurumi";
+// LINEミニアプリの本番・審査用・開発用チャネル
+const LINE_CHANNELS = new Set(["2010387325", "2010387324", "2010387323"]);
+const APP_ID = /^app:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function isAllowed(origin: string | null): boolean {
+  if (!origin || origin === "null") return true;
+  try {
+    const h = new URL(origin).hostname;
+    return h === "salonrink.com" || h.endsWith(".salonrink.com") ||
+           h === "liff.line.me" || h === "miniapp.line.me" || h === "localhost" || h === "127.0.0.1";
+  } catch { return false; }
+}
+function corsFor(origin: string | null, allowed: boolean) {
+  return {
+    "Access-Control-Allow-Origin": allowed ? (origin && origin !== "null" ? origin : "*") : "null",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+}
+function json(obj: unknown, status: number, cors: Record<string, string>) {
+  return new Response(JSON.stringify(obj), { status, headers: { ...cors, "content-type": "application/json" } });
+}
+
+async function verifiedUserId(body: any): Promise<string | null> {
+  const token = body?.line_access_token;
+  if (typeof token === "string" && token.length > 20 && token.length < 2000) {
+    const v = await fetch(`https://api.line.me/oauth2/v2.1/verify?access_token=${encodeURIComponent(token)}`);
+    const vj = await v.json().catch(() => null);
+    if (!v.ok || !LINE_CHANNELS.has(String(vj?.client_id)) || !(vj?.expires_in > 0)) return null;
+    const p = await fetch("https://api.line.me/v2/profile", { headers: { authorization: `Bearer ${token}` } });
+    const pj = await p.json().catch(() => null);
+    return p.ok && typeof pj?.userId === "string" ? pj.userId : null;
+  }
+  const id = body?.line_user_id;
+  return typeof id === "string" && APP_ID.test(id) ? id : null;
+}
+
+Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("origin");
+  const allowed = isAllowed(origin);
+  const cors = corsFor(origin, allowed);
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (!allowed) return json({ error: "forbidden_origin" }, 403, cors);
+  if (req.method !== "POST") return json({ error: "POST only" }, 405, cors);
+
+  let body: any;
+  try { body = await req.json(); } catch { return json({ error: "invalid json" }, 400, cors); }
+  const action = String(body?.action || "get");
+
+  let line_user_id: string | null = null;
+  try { line_user_id = await verifiedUserId(body); } catch { return json({ error: "line_unreachable" }, 503, cors); }
+  if (!line_user_id) return json({ error: "line_required", message: "LINEログインが必要です。LINEから開いてください。" }, 401, cors);
+
+  const url = Deno.env.get("SUPABASE_URL");
+  const srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !srk) return json({ error: "server_misconfigured" }, 500, cors);
+  const h = { apikey: srk, authorization: `Bearer ${srk}`, "content-type": "application/json" };
+
+  const rpc = async (fn: string, args: Record<string, unknown>) => {
+    const r = await fetch(`${url}/rest/v1/rpc/${fn}`, { method: "POST", headers: h, body: JSON.stringify(args) });
+    const t = await r.text();
+    let j: any = null; try { j = JSON.parse(t); } catch { j = t; }
+    if (!r.ok) throw new Error(`${fn}: ${r.status} ${typeof j === "string" ? j : JSON.stringify(j)}`);
+    return j;
+  };
+
+  try {
+    // サロンに依存しない操作
+    if (action === "set_reserve") {
+      const salon_name = typeof body?.salon_name === "string" ? body.salon_name.trim() : null;
+      const reserve_url = typeof body?.reserve_url === "string" ? body.reserve_url.trim() : "";
+      const data = await rpc("pass_set_user_reserve", { p_line_user_id: line_user_id, p_salon_name: salon_name, p_reserve_url: reserve_url });
+      return json(data, 200, cors);
+    }
+
+    const salon_code = String(body?.salon_code || DEFAULT_SALON_CODE);
+    let salon: { id: string; name: string | null } | null = null;
+    try {
+      const r = await fetch(`${url}/rest/v1/salons?select=id,name&salon_code=eq.${encodeURIComponent(salon_code)}&limit=1`, { headers: h });
+      const rows = await r.json();
+      salon = Array.isArray(rows) && rows[0] ? rows[0] : null;
+    } catch (_e) { /* fallthrough */ }
+    if (!salon) return json({ error: "salon_not_found" }, 404, cors);
+    const salon_id = salon.id;
+
+    if (action === "get") {
+      const [data, pr] = await Promise.all([
+        rpc("pass_get_summary", { p_salon_id: salon_id, p_line_user_id: line_user_id }),
+        fetch(`${url}/rest/v1/pass_programs?select=enabled,self_join&salon_id=eq.${salon_id}&limit=1`, { headers: h }).then((r) => r.json()),
+      ]);
+      const program = Array.isArray(pr) ? pr[0] : null;
+      return json({ ok: true, salon_code, salon_name: salon.name ?? "", self_join: !!(program?.enabled && program?.self_join), ...data }, 200, cors);
+    }
+
+    if (action === "join") {
+      const name = typeof body?.name === "string" ? body.name.trim().slice(0, 60) : "";
+      if (!name) return json({ ok: false, reason: "missing_params" }, 400, cors);
+      const data = await rpc("pass_join", { p_salon_id: salon_id, p_line_user_id: line_user_id, p_name: name });
+      return json({ ok: true, ...data }, 200, cors);
+    }
+
+    if (action === "link") {
+      const token = typeof body?.token === "string" ? body.token : null;
+      const rawName = typeof body?.name === "string" ? body.name : body?.kana;
+      const name = typeof rawName === "string" ? rawName.trim().slice(0, 60) : null;
+      const phone4 = typeof body?.phone4 === "string" ? body.phone4.replace(/\D/g, "").slice(-4) : null;
+      if (!token && !(name && phone4 && phone4.length === 4)) return json({ ok: false, reason: "missing_params" }, 400, cors);
+      const data = await rpc("pass_link", { p_salon_id: salon_id, p_line_user_id: line_user_id, p_token: token, p_kana: name, p_phone4: phone4 });
+      return json({ ok: true, ...data }, 200, cors);
+    }
+
+    if (action === "memo") {
+      const choice = typeof body?.choice === "string" ? body.choice : null;
+      const memo_text = typeof body?.memo_text === "string" ? body.memo_text.slice(0, 1000) : "";
+      const concerns = Array.isArray(body?.concerns) ? body.concerns.filter((x: unknown) => typeof x === "string").slice(0, 10) : [];
+      if (!choice && !memo_text) return json({ ok: false, reason: "empty" }, 400, cors);
+      let reservation_id: string | null = null;
+      try {
+        const lr = await fetch(`${url}/rest/v1/line_customer_links?select=customer_id&salon_id=eq.${salon_id}&line_user_id=eq.${encodeURIComponent(line_user_id)}&order=linked_at.desc&limit=1`, { headers: h });
+        const l = await lr.json();
+        const cid = Array.isArray(l) && l[0] ? l[0].customer_id : null;
+        if (cid) {
+          const rr = await fetch(`${url}/rest/v1/hpb_reservations?select=id&customer_id=eq.${cid}&checkout_status=eq.reserved&start_time=gte.${encodeURIComponent(new Date().toISOString())}&order=start_time.asc&limit=1`, { headers: h });
+          const rows = await rr.json();
+          reservation_id = Array.isArray(rows) && rows[0] ? rows[0].id : null;
+        }
+      } catch (_e) { /* skip */ }
+      const ins = await fetch(`${url}/rest/v1/consult_memos`, {
+        method: "POST", headers: { ...h, prefer: "return=representation" },
+        body: JSON.stringify({ line_user_id, salon_id, reservation_id, choice, concerns, memo_text, diagnosis_ids: [] }),
+      });
+      const txt = await ins.text();
+      let row: any = null; try { row = JSON.parse(txt); } catch { row = txt; }
+      if (!ins.ok) throw new Error(`consult_memos insert: ${ins.status} ${typeof row === "string" ? row : JSON.stringify(row)}`);
+      return json({ ok: true, memo: Array.isArray(row) ? row[0] : row, reservation_id }, 200, cors);
+    }
+
+    return json({ error: "unknown_action" }, 400, cors);
+  } catch (e) {
+    console.error("[pass-liff]", (e as Error)?.message || e);
+    return json({ error: "server_error" }, 500, cors);
+  }
+});
