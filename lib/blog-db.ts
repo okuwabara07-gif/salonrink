@@ -74,7 +74,8 @@ export async function getAllBlogPostsFromDb(): Promise<BlogPost[]> {
 export async function incrementPostViews(slug: string): Promise<void> {
   try {
     const supabase = createAdminClient()
-    await supabase.rpc('increment_blog_views', { article_slug: slug })
+    const { error } = await supabase.rpc('increment_blog_views', { article_slug: slug })
+    if (error) console.error('[blog-db] Error incrementing views:', error.message)
   } catch (error) {
     console.error('[blog-db] Error incrementing views:', error)
   }

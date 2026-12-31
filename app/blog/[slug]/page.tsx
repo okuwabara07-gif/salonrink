@@ -1,8 +1,9 @@
 import { getPostBySlug, getAllPosts } from "@/lib/blog";
-import { getBlogPostFromDb, getAllBlogPostsFromDb, incrementPostViews } from "@/lib/blog-db";
+import { getBlogPostFromDb, getAllBlogPostsFromDb } from "@/lib/blog-db";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import BlogViewCounter from "@/components/BlogViewCounter";
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
@@ -42,10 +43,6 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   console.log('[PostPage] Debug:', { slug, dbPost: dbPost ? { slug: dbPost.slug, hasImage: !!dbPost.image_url } : null, postHasImage: post ? !!post.image_url : null });
   if (!post) notFound();
 
-  // DB 記事の場合はビュー数をインクリメント
-  if (dbPost) {
-    await incrementPostViews(slug);
-  }
   // 関連記事は DB + ファイルから取得
   const filePostsList = getAllPosts();
   const dbPostsList = await getAllBlogPostsFromDb();
@@ -54,6 +51,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
   return (
     <div style={{ maxWidth:"760px", margin:"0 auto", padding:"3rem 1rem" }}>
+      {dbPost && <BlogViewCounter slug={slug} />}
       <div style={{ marginBottom:"1rem" }}>
         <Link href="/blog" style={{ fontSize:"0.75rem", color:"#888", textDecoration:"none", letterSpacing:"0.1em" }}>← ブログ一覧</Link>
       </div>
