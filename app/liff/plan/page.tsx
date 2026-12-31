@@ -50,7 +50,7 @@ export default function PlanPage() {
     if (!userId || busy) return;
     setBusy(kind); setMsg('');
     try {
-      const r = await fetch(FN_CHECKOUT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ line_user_id: userId, kind }) });
+      const r = await fetch(FN_CHECKOUT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ line_access_token: lineToken(), line_user_id: userId, kind }) });
       const j = await r.json();
       if (r.ok && j?.url) {
         try { liff.openWindow({ url: j.url, external: true }); } catch { window.location.href = j.url; }

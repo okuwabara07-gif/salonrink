@@ -1,15 +1,18 @@
 import type { NextConfig } from "next";
-import withPWA from "next-pwa";
-
-const pwaConfig = withPWA({
-  dest: "public",
-  register: true,
-  skipWaiting: true,
-  disable: process.env.NODE_ENV === "development",
-});
+// 他サイトへの埋め込み（クリックの乗っ取り）や、ファイル種別の誤認を防ぐ
+const securityHeaders = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+];
 
 const nextConfig: NextConfig = {
   turbopack: {},
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: '/:path*', headers: securityHeaders }];
+  },
   async rewrites() {
     return {
       beforeFiles: [
@@ -42,4 +45,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default pwaConfig(nextConfig);
+export default nextConfig;

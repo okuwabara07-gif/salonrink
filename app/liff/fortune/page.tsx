@@ -127,7 +127,7 @@ export default function FortunePage() {
       setUserId(b.userId);
       try {
         const [g, mc] = await Promise.all([
-          fetch(FN_GATE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ line_user_id: b.userId, action: 'status' }) }).then((r) => r.json()),
+          fetch(FN_GATE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ line_access_token: lineToken(), line_user_id: b.userId, action: 'status' }) }).then((r) => r.json()),
           fetch(FN_MYCARTE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ line_user_id: b.userId, line_access_token: lineToken() }) }).then((r) => r.json()).catch(() => null),
         ]);
         if (!alive) return;
@@ -147,7 +147,7 @@ export default function FortunePage() {
     if (!userId || !computeMeishiki(birthInput)) { setMsg('例：1994/05/12 の形式で入力してください'); return; }
     setMsg('');
     try {
-      const r = await fetch(FN_UPSERT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ line_user_id: userId, birth: birthInput }) });
+      const r = await fetch(FN_UPSERT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ line_access_token: lineToken(), line_user_id: userId, birth: birthInput }) });
       const j = await r.json();
       if (!j?.ok) throw new Error('save');
       setBirth(birthInput);
@@ -160,7 +160,7 @@ export default function FortunePage() {
     if (lockedTopic) { setOpenTopic(lockedTopic); if (key !== lockedTopic) setMsg('本日のテーマは選択済みです（変更は明日から）'); return; }
     setMsg('');
     try {
-      const r = await fetch(FN_GATE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ line_user_id: userId, action: 'select_topic', topic: key }) });
+      const r = await fetch(FN_GATE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ line_access_token: lineToken(), line_user_id: userId, action: 'select_topic', topic: key }) });
       const j = await r.json();
       if (r.status === 409) { setLockedTopic(j?.topic ?? null); setOpenTopic(j?.topic ?? null); setMsg('本日のテーマは選択済みです（変更は明日から）'); return; }
       if (!j?.ok) { setMsg(String(j?.message ?? '選択に失敗しました。もう一度お試しください')); return; }

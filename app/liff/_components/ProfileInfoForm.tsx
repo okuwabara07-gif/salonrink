@@ -4,6 +4,7 @@
 // 使い方: <ProfileInfoForm lineUserId={userId} initial={data?.profile ?? null} />
 
 import { useState, type CSSProperties } from 'react';
+import { lineToken } from '../_lib/lineToken';
 
 const FN_UPSERT = 'https://fmpmgilgvvfezursmyic.supabase.co/functions/v1/upsert-profile';
 
@@ -41,7 +42,7 @@ export default function ProfileInfoForm({ lineUserId, initial, onSaved }: {
   const persist = async (patch: { allergies?: string[]; allergy_note?: string; treatment_history?: TreatmentEntry[] }) => {
     setBusy(true); setMsg('');
     try {
-      const body = { line_user_id: lineUserId, allergies, allergy_note: allergyNote, treatment_history: history, ...patch };
+      const body = { line_access_token: lineToken(), line_user_id: lineUserId, allergies, allergy_note: allergyNote, treatment_history: history, ...patch };
       const r = await fetch(FN_UPSERT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       const j = await r.json();
       if (!j?.ok) throw new Error(String(j?.error ?? 'save_failed'));

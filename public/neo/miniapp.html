@@ -11,6 +11,7 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-0CTL6RQ2X5");</script>
 <script src="/neo/sr-funnel.js"></script>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="/neo/line-auth.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -1902,7 +1903,7 @@ const hair_diagnose=(dataUrl)=>{
 const photo_list=(uid)=>fetch(API+'/photo-list',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({line_user_id:uid})}).then(r=>r.json()).catch(()=>null);
 const photo_upload=(uid,dataUrl,kind)=>fetch(API+'/photo-upload',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({line_user_id:uid,image:dataUrl,kind:kind||undefined})}).then(async r=>({status:r.status,data:await r.json().catch(()=>null)}));
 const save_record=(body)=>fetch(API+'/save-record',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(async r=>({status:r.status,data:await r.json().catch(()=>null)})).catch(()=>({status:0,data:null}));
-const get_mycarte=(uid)=>fetch(API+'/get-mycarte',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({line_user_id:uid,line_access_token:(function(){try{return liff.getAccessToken()}catch(e){return null}})()})}).then(r=>r.json()).catch(()=>null);
+const get_mycarte=(uid)=>fetch(API+'/get-mycarte',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({line_user_id:uid})}).then(r=>r.json()).catch(()=>null);
 const photo_diagnose=(kind,dataUrl,surveyAns)=>{
   const sid=window.SESSION_ID, uid=window.LINE_UID||null;
   const payload={kind,image:dataUrl,survey_answers:surveyAns||undefined,line_user_id:uid||undefined,session_id:sid,consent_stats:true,consent_photo:false};

@@ -14,6 +14,7 @@ import {
 } from '../_lib/format'
 import { SR_FUNCTIONS_BASE } from '../_lib/mycarteTypes'
 import type { MycartePhoto, MycarteRecord } from '../_lib/mycarteTypes'
+import { lineToken } from '../_lib/lineToken'
 
 type TabKey = 'photo' | 'record'
 
@@ -49,7 +50,7 @@ export default function RecordsPage() {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          line_user_id: profile.userId,
+          line_access_token: lineToken(), line_user_id: profile.userId,
           action: 'stylist_reply_create',
           comment,
           stylist_name: replyName.trim() || undefined,
