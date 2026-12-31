@@ -7,6 +7,9 @@ export type ReplyFacts = {
   map_url?: string
   card_url?: string
   recruit_url?: string
+  shop_url?: string
+  shop?: string
+  instagram_url?: string
   hours?: string
   access?: string
   price?: string
@@ -21,15 +24,17 @@ export type ReplyFacts = {
 }
 
 export type Topic =
-  | 'trouble' | 'allergy' | 'complaint' | 'late' | 'change' | 'human' | 'booking_check'
+  | 'order' | 'trouble' | 'allergy' | 'complaint' | 'late' | 'change' | 'human' | 'booking_check'
   | 'reserve' | 'duration' | 'price' | 'compare' | 'payment' | 'access' | 'parking' | 'hours'
-  | 'first' | 'men' | 'cut' | 'blow' | 'child' | 'card' | 'recruit' | 'hello' | 'thanks' | 'other'
+  | 'first' | 'men' | 'cut' | 'blow' | 'child' | 'card' | 'recruit' | 'shop' | 'instagram' | 'hello' | 'thanks' | 'other'
 
 const norm = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[\s　]/g, '')
 const bare = (s: string) => norm(s).replace(/[・!?。、.,~〜ー♪☆★()（）「」]|\p{Extended_Pictographic}|\uFE0F/gu, '')
 
 // 上から順に見る。人の対応が要るものを先に置く
 const STAFF: [Topic, RegExp][] = [
+  // 商品ページ（店頭受け取り）から届く決まった書き出し
+  ['order', /^【商品の取り置き希望】/],
   ['trouble', /かゆ|痒|かぶれ|腫れ|はれて|湿疹|発疹|ひりひり|ヒリヒリ|ただれ|じんましん|蕁麻疹|水ぶくれ|(頭皮|地肌|皮膚|肌|頭|首|顔).{0,6}(痛|赤)/],
   ['allergy', /アレルギー|パッチテスト|ジアミン|敏感肌|妊娠|妊婦|授乳|持病|治療中|抗がん|服薬/],
   ['complaint', /返金|クレーム|やり直|お直し|直して(ほし|欲し|もら)|染まって(い)?な|染まりが|色が(違|入って(い)?な|すぐ落|落ちる|落ちた)|ムラ|まだら|最悪|ひどい|不満|がっかり/],
@@ -49,6 +54,8 @@ const INFO: [Topic, RegExp][] = [
   ['hours', /営業|何時(から|まで)|定休|休み|休業|年末|年始|お盆|祝日|(開|やっ)て(い)?ます/],
   ['first', /はじめて|初めて|初回|新規|流れ/],
   ['men', /メンズ|男性|男でも|旦那|主人|夫(も|の|は)/],
+  ['instagram', /インスタ|instagram/],
+  ['shop', /商品|店販|取り置き|(シャンプー|トリートメント|オイル|ミルク|ヘアケア|スプレー|育毛).{0,8}(買|売|購入|販売|欲し|ほし)|(買え|購入)(ます|でき)|通販/],
   ['cut', /カット|パーマ|前髪だけ|縮毛|ストレート|ブリーチ/],
   ['blow', /ブロー|ドライヤー|乾か/],
   ['child', /子ども|子供|子連れ|こども|赤ちゃん|ベビーカー/],
@@ -83,9 +90,10 @@ export const NOTIFY: Partial<Record<Topic, string>> = {
   complaint: '【確認】仕上がりやサービスについてのご相談です。',
   allergy: '【確認】アレルギーや体調についてのご相談です。',
   human: 'スタッフへの相談のご希望です。',
+  order: '【注文】商品の取り置き希望です。在庫と受け取り日の返事をお願いします。',
   other: '自動では読み取れなかったメッセージです。',
 }
-export const URGENT: Topic[] = ['trouble', 'late']
+export const URGENT: Topic[] = ['trouble', 'late', 'order']
 /** このあと24時間は、人とお客様の会話中とみなす用件 */
 export const TALK: Topic[] = ['trouble', 'allergy', 'complaint', 'late', 'human']
 
@@ -95,6 +103,12 @@ const book = (f: ReplyFacts) => `空いている時間は、こちらから見�
 /** 返す文。店の事実が足りないときは null（店の人につなぐ） */
 export function replyFor(topic: Topic, f: ReplyFacts): string | null {
   switch (topic) {
+    case 'order':
+      return `取り置きのご希望をお送りいただき、ありがとうございます。在庫と受け取れる日を確認して、お店の者がこのトークでお返事します。お返事まで、取り置きはまだ決まっていません。\n\nお名前と受け取り希望日がまだの方は、続けてお送りください。お支払いは、受け取りのときに店頭でお願いします。`
+    case 'shop':
+      return f.shop_url ? [f.shop, `商品はこちらから選んで、取り置きをお申し込みいただけます。\n${f.shop_url}`].filter(Boolean).join('\n\n') : null
+    case 'instagram':
+      return f.instagram_url ? `お店の写真やお知らせは、Instagramでご覧いただけます。\n${f.instagram_url}` : null
     case 'trouble':
       return `ご不快な思いをされて、申し訳ございません。${STAFF_NOTE}\n\n染めた薬剤が残っているときは、よく洗い流してください。かゆみ・赤み・腫れが続くときは、早めに皮膚科を受診してください。息苦しさや顔の腫れがあるときは、すぐに119番へ連絡してください。`
     case 'allergy':
@@ -158,7 +172,8 @@ const BUTTONS: { topic: Topic; label: string; text: string; need?: keyof ReplyFa
   { topic: 'hours', label: '営業時間', text: '営業時間', need: 'hours' },
   { topic: 'payment', label: '支払い方法', text: '支払い方法', need: 'payment' },
   { topic: 'card', label: '会員証・ポイント', text: '会員証', need: 'card_url' },
-  { topic: 'booking_check', label: '予約の確認', text: '予約の確認' },
+  { topic: 'shop', label: 'ヘアケア商品', text: 'ヘアケア商品', need: 'shop_url' },
+  { topic: 'instagram', label: 'Instagram', text: 'インスタグラム', need: 'instagram_url' },
   { topic: 'change', label: '変更・キャンセル', text: '予約の変更・キャンセル' },
   { topic: 'human', label: 'スタッフに相談', text: 'スタッフに相談' },
 ]

@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getLineCredentials } from '@/lib/salon-line-credentials'
 
-// 運用専用：Messaging API で設定した既定のリッチメニューを調べる・外す。
+// 運用専用：Messaging API で設定した既定のリッチメニューを調べる・外す・新しく登録する。
 // これが残っていると、LINE の管理画面で公開したメニューが表示されない。
 // メニュー本体は消さないので、必要なら既定に戻せる。
 const LINE = 'https://api.line.me/v2/bot'
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   }
 
-  const body = (await req.json().catch(() => null)) as { salon_id?: string; clear?: boolean } | null
+  const body = (await req.json().catch(() => null)) as { salon_id?: string; clear?: boolean; set?: { menu: Record<string, unknown>; image: string } } | null
   if (!body?.salon_id) return NextResponse.json({ error: 'salon_id required' }, { status: 400 })
   const creds = await getLineCredentials(body.salon_id)
   if (!creds) return NextResponse.json({ error: 'line not configured' }, { status: 404 })
@@ -27,6 +27,29 @@ export async function POST(req: NextRequest) {
   const call = async (path: string, method = 'GET') => {
     const r = await fetch(LINE + path, { method, headers, cache: 'no-store' })
     return { status: r.status, json: await r.json().catch(() => null) }
+  }
+
+  if (body.set) {
+    // 画像は自分のサイトの /line/ に置いたものだけを使う
+    if (!/^\/line\/[\w-]+\.jpg$/.test(body.set.image)) return NextResponse.json({ error: 'bad image' }, { status: 400 })
+    const image = await fetch(new URL(body.set.image, req.nextUrl.origin), { cache: 'no-store' })
+    if (!image.ok || !image.headers.get('content-type')?.includes('image/jpeg')) return NextResponse.json({ error: 'image not found' }, { status: 404 })
+    const send = async (url: string, type: string, data: BodyInit | undefined) => {
+      const r = await fetch(url, { method: 'POST', headers: { ...headers, 'Content-Type': type }, body: data })
+      return { status: r.status, json: await r.json().catch(() => null) }
+    }
+    const old = (await call('/user/all/richmenu')).json?.richMenuId ?? null
+    const made = await send(`${LINE}/richmenu`, 'application/json', JSON.stringify(body.set.menu))
+    const id = made.json?.richMenuId as string | undefined
+    if (made.status !== 200 || !id) return NextResponse.json({ step: 'create', ...made }, { status: 502 })
+    const put = await send(`https://api-data.line.me/v2/bot/richmenu/${id}/content`, 'image/jpeg', await image.arrayBuffer())
+    // 画像が入らなければ既定にせず、作りかけを消す
+    if (put.status !== 200) {
+      await call(`/richmenu/${id}`, 'DELETE')
+      return NextResponse.json({ step: 'image', ...put }, { status: 502 })
+    }
+    const def = await send(`${LINE}/user/all/richmenu/${id}`, 'application/json', undefined)
+    return NextResponse.json({ step: 'done', id, old, default_status: def.status, default_now: (await call('/user/all/richmenu')).json?.richMenuId ?? null })
   }
 
   const info = await call('/info')
