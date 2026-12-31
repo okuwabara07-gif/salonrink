@@ -10,6 +10,8 @@
  * - スコア分布グラフ(A/B/C/D 構成比)
  */
 
+import { redirect } from 'next/navigation'
+import { requireAdmin } from '@/lib/security/access'
 import { getTodayActivity, getHotLeads, getScoreDistribution } from '@/lib/admin/dashboard-data'
 import TodayActivitySummary from '@/components/admin/TodayActivitySummary'
 import HotLeadsList from '@/components/admin/HotLeadsList'
@@ -18,6 +20,10 @@ import ScoreDistributionChart from '@/components/admin/ScoreDistributionChart'
 export const revalidate = 0
 
 export default async function AdminDashboardPage() {
+  // 入口（layout）の判定と中身は同時に動くため、データを読む前にここでも確かめる
+  const access = await requireAdmin()
+  if (!access.ok) redirect('/login')
+
   // データ並列取得
   const [activityData, hotLeads, distributionData] = await Promise.all([
     getTodayActivity(),

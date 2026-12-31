@@ -35,7 +35,9 @@ export async function registerSalon(input: RegisterInput): Promise<RegisterResul
   }
 
   const admin = createAdminClient()
-  const isFreeplan = input.plan === 'free'
+  // 登録はすべて0円。有料プランは決済が済んだ通知でだけ付ける（送られてきた値では決めない）
+  const plan = 'free'
+  const isFreeplan = true
 
   // 既存の pending salon があれば再利用（同じメールでの再登録）
   const { data: existing } = await admin
@@ -59,7 +61,7 @@ export async function registerSalon(input: RegisterInput): Promise<RegisterResul
     owner_name: input.ownerName,
     phone: input.phone || null,
     email,
-    plan: input.plan,
+    plan,
     status: isFreeplan ? 'active' : 'pending',
     trial_ends_at: isFreeplan ? null : undefined,
     owner_user_id: user.id,

@@ -1,3 +1,5 @@
+'use client'
+
 import { TodayActivity } from '@/lib/admin/dashboard-data'
 
 interface TodayActivitySummaryProps {

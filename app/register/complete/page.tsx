@@ -1,62 +1,10 @@
-import { createAdminClient } from '@/lib/supabase/admin'
-import { createClient } from '@/lib/supabase/server'
-
-export const dynamic = 'force-dynamic'
-
-export default async function RegisterCompletePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ salon_id?: string; session_id?: string }>
-}) {
-  const { salon_id } = await searchParams
-
-  if (!salon_id) {
-    return <Message title="リンクが無効です" body="register ページから再度お試しください。" />
-  }
-
-  const admin = createAdminClient()
-  const { data: salon } = await admin
-    .from('salons')
-    .select('id, email, status')
-    .eq('id', salon_id)
-    .maybeSingle()
-
-  if (!salon) {
-    return <Message title="登録情報が見つかりません" body="register ページから再度お試しください。" />
-  }
-
-  if (salon.status !== 'pending') {
-    return <Message
-      title="既に登録済みです"
-      body="ログインページからサインインしてください。"
-      cta={{ href:'/login', label:'ログインへ' }}
-    />
-  }
-
-  const trialEnds = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString()
-  await admin.from('salons').update({
-    status: 'active',
-    trial_ends_at: trialEnds,
-  }).eq('id', salon.id)
-
-  const supabase = await createClient()
-  const origin = 'https://salonrink.com'
-  const { error } = await supabase.auth.signInWithOtp({
-    email: salon.email,
-    options: { emailRedirectTo: `${origin}/auth/callback` },
-  })
-
-  if (error) {
-    return <Message
-      title="メール送信に失敗しました"
-      body={`もう一度お試しいただくか、サポート（info@aokae.net）までご連絡ください。エラー: ${error.message}`}
-    />
-  }
-
+// 旧い申し込みの戻り先。以前はこのURLを開くだけでサロンが有効になったため、有効化の処理は外した。
+// 登録は /register（0円）、有料プランは決済画面とStripeからの通知だけで反映する。
+export default function RegisterCompletePage() {
   return <Message
     title="お申し込みありがとうございます"
-    email={salon.email}
-    salonId={salon_id}
+    body="ログインすると、ダッシュボードから続きの設定ができます。"
+    cta={{ href: '/login', label: 'ログインへ' }}
   />
 }
 

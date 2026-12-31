@@ -1,3 +1,5 @@
+'use client'
+
 import { HotLead } from '@/lib/admin/dashboard-data'
 
 interface HotLeadsListProps {
