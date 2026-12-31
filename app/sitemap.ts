@@ -34,12 +34,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     },
     {
-      url: new URL('/features', baseUrl).toString(),
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
       url: new URL('/pricing', baseUrl).toString(),
       lastModified: new Date(),
       changeFrequency: 'weekly',

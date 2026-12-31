@@ -248,75 +248,15 @@ export default function KireiturumiPage() {
       {/* Section 1: Hero */}
       <section style={styles.hero}>
         <h1 style={styles.title}>
-          キレイ鶴見店がSalonRinkで変わった
+          キレイ鶴見店で使っています
         </h1>
         <p style={styles.subtitle}>
-          LINE予約の確定率 68% → 92% に改善。<br />
-          顧客再来率を 45% → 68% に拡大。<br />
-          月額売上 ¥680k → ¥850k へ。
+          SalonRinkは、白髪染め専門店「キレイ鶴見店」の<br />
+          紙のポイントカードをなくすために作りました。
         </p>
         <a href="/register" style={styles.button}>
           無料で始める
         </a>
-      </section>
-
-      {/* Section 2: Before/After */}
-      <section style={styles.section2}>
-        <h2 style={styles.section2Title}>導入による成果</h2>
-        <div style={styles.cardContainer}>
-          {/* Card 1 */}
-          <div style={styles.card}>
-            <div style={styles.cardLabel}>予約確定率</div>
-            <div style={styles.cardBefore}>68%</div>
-            <div style={styles.cardDescription}>
-              ホットペッパー・LINE・電話が混在、<br />
-              重複予約が月 12 件発生
-            </div>
-            <div style={styles.cardArrow}>↓ SalonRink 導入</div>
-            <div style={styles.cardAfter}>92%</div>
-            <div style={styles.cardDescription}>
-              システムが自動で重複をブロック
-            </div>
-            <div style={styles.cardResult}>
-              月 12 件の予約取りこぼしを防止
-            </div>
-          </div>
-
-          {/* Card 2 */}
-          <div style={styles.card}>
-            <div style={styles.cardLabel}>顧客再来率</div>
-            <div style={styles.cardBefore}>45%</div>
-            <div style={styles.cardDescription}>
-              LINEリマインドを手動で送信、<br />
-              フォローが属人的
-            </div>
-            <div style={styles.cardArrow}>↓ SalonRink 導入</div>
-            <div style={styles.cardAfter}>68%</div>
-            <div style={styles.cardDescription}>
-              来店後 24h に自動でフォロー送信
-            </div>
-            <div style={styles.cardResult}>
-              新規顧客の定着率が 1.5 倍に
-            </div>
-          </div>
-
-          {/* Card 3 */}
-          <div style={styles.card}>
-            <div style={styles.cardLabel}>月額売上</div>
-            <div style={styles.cardBefore}>¥680,000</div>
-            <div style={styles.cardDescription}>
-              施術売上のみ
-            </div>
-            <div style={styles.cardArrow}>↓ SalonRink 導入</div>
-            <div style={styles.cardAfter}>¥850,000</div>
-            <div style={styles.cardDescription}>
-              施術売上 + EC販売 ¥170k/月
-            </div>
-            <div style={styles.cardResult}>
-              追加売上 ¥170k/月を実現
-            </div>
-          </div>
-        </div>
       </section>
 
       {/* Section 3: Features */}
@@ -326,27 +266,27 @@ export default function KireiturumiPage() {
           {/* Feature 1 */}
           <div style={styles.featureCard}>
             <div style={styles.featureIcon}>📱</div>
-            <h3 style={styles.featureTitle}>LINE予約</h3>
+            <h3 style={styles.featureTitle}>LINE会員証</h3>
             <p style={styles.featureDesc}>
-              顧客がLINEリッチメニューから予約。スタッフは自動で Supabase に同期。ホットペッパーとの重複をシステムが自動ブロック。
+              お客様のLINEに会員証を表示します。紙のカードを持ち歩く必要はありません。ご予約はホットペッパービューティーへご案内します。
             </p>
           </div>
 
           {/* Feature 2 */}
           <div style={styles.featureCard}>
             <div style={styles.featureIcon}>📋</div>
-            <h3 style={styles.featureTitle}>顧客カルテ</h3>
+            <h3 style={styles.featureTitle}>髪の記録</h3>
             <p style={styles.featureDesc}>
-              施術メニュー・スタイル写真・次回希望日を記録。AIが顧客の好みを学習し、推奨メニューを提案。ポイント自動加算で顧客ロイヤリティ向上。
+              前回のメニューや髪の記録を、お客様ご自身のLINEで見返せます。
             </p>
           </div>
 
           {/* Feature 3 */}
           <div style={styles.featureCard}>
-            <div style={styles.featureIcon}>🛍</div>
-            <h3 style={styles.featureTitle}>ECストア</h3>
+            <div style={styles.featureIcon}>📝</div>
+            <h3 style={styles.featureTitle}>来店前メモ</h3>
             <p style={styles.featureDesc}>
-              自社商品とアフィリ商品を同一カタログで販売。配送代行も対応。顧客の来店後 LINE で自動推奨メール送信。
+              気になることを来店前にLINEで書いておけます。お店は当日の来店一覧で確認できます。
             </p>
           </div>
         </div>

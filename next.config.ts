@@ -26,6 +26,11 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // 2026-12-31 非公開：実績・提供中の機能と合わない記載があるため。直したらこの4行を外す（ページは残してある）
+      { source: '/case-studies', destination: '/', permanent: false },
+      { source: '/case-studies/:path*', destination: '/', permanent: false },
+      { source: '/features', destination: '/pricing', permanent: false },
+      { source: '/features/:path*', destination: '/pricing', permanent: false },
       { source: '/tokushoho', destination: '/tokusho', permanent: false },
       { source: '/contact', destination: 'https://lin.ee/UDNlEOAA', permanent: false },
       { source: '/neo', destination: '/', permanent: true },
