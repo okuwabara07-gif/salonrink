@@ -13,6 +13,7 @@ import {
 } from '../_lib/format'
 import { SR_FUNCTIONS_BASE } from '../_lib/mycarteTypes'
 import type { MycarteScorePoint } from '../_lib/mycarteTypes'
+import { lineToken } from '../_lib/lineToken'
 
 export interface TileData {
   label: string
@@ -131,7 +132,7 @@ export function useHomeData(palette: HomePalette) {
       const r = await fetch(`${SR_FUNCTIONS_BASE}/create-checkout`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ line_user_id: profile.userId, kind }),
+        body: JSON.stringify({ line_access_token: lineToken(), line_user_id: profile.userId, kind }),
       })
       const j = await r.json().catch(() => null)
       if (!r.ok || !j?.url) throw new Error(j?.message ?? 'ただいま手続きを開始できませんでした')

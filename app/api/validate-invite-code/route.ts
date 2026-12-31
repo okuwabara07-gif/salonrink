@@ -1,24 +1,22 @@
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { allowRequest } from '@/lib/security/rate-limit'
 import { NextRequest, NextResponse } from 'next/server'
 
 export async function POST(req: NextRequest) {
+  if (!allowRequest(req, 'invite', 10, 600000)) {
+    return NextResponse.json({ valid: false, error: 'しばらく待ってから、もう一度お試しください' }, { status: 429 })
+  }
   try {
     const { code } = await req.json()
 
-    if (!code || typeof code !== 'string') {
+    if (!code || typeof code !== 'string' || code.length > 64) {
       return NextResponse.json(
         { valid: false, error: 'コードを入力してください' },
         { status: 400 }
       )
     }
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-    console.log('Supabase URL:', supabaseUrl)
-    console.log('Supabase Project ID from URL:', supabaseUrl?.split('.')[0].replace('https://', ''))
-    console.log('Validating code:', code.toUpperCase())
-
-    const supabase = await createClient()
+    const supabase = createAdminClient()
     const { data: inviteCode, error } = await supabase
       .from('invite_codes')
       .select('id, code, is_active, usage_count')

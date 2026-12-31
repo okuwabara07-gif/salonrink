@@ -7,7 +7,9 @@ export async function GET(request: Request) {
   const code = searchParams.get('code')
   const token_hash = searchParams.get('token_hash')
   const type = searchParams.get('type')
-  const next = searchParams.get('next') ?? '/dashboard'
+  // 戻り先は自分のサイトの中だけ
+  const rawNext = searchParams.get('next') ?? '/dashboard'
+  const next = /^\/(?![\/\\])/.test(rawNext) ? rawNext : '/dashboard'
 
   const supabase = await createClient()
   let userId: string | null = null

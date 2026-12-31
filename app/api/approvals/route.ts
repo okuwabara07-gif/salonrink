@@ -9,10 +9,14 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
+import { requireAdmin } from '@/lib/security/access'
 import { errorResponse } from '@/lib/api/response'
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
+    const access = await requireAdmin()
+    if (!access.ok) return access.response
+
     const url = new URL(request.url)
     const status = url.searchParams.get('status')
 

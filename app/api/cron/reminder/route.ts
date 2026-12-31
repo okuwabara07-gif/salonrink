@@ -1,6 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import { generateSecureToken } from '@/lib/security/token'
 import { pushMessage } from '@/lib/line'
+import { secretMatches } from '@/lib/security/access'
 
 async function findOrCreateCustomerId(
   supabase: ReturnType<typeof createAdminClient>,
@@ -35,7 +36,11 @@ async function findOrCreateCustomerId(
   return newCustomer?.id || null
 }
 
-export async function GET(_request: Request) {
+export async function GET(request: Request) {
+  const secret = process.env.CRON_SECRET
+  if (!secret || !secretMatches(request.headers.get('authorization'), `Bearer ${secret}`)) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
   try {
     const supabase = createAdminClient()
 

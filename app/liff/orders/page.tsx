@@ -6,6 +6,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { bootLiff } from '../_lib/liffLite';
+import { lineToken } from '../_lib/lineToken';
 
 const FN_STORE = 'https://fmpmgilgvvfezursmyic.supabase.co/functions/v1/liff-store';
 
@@ -43,7 +44,7 @@ export default function OrdersPage() {
       if (b.status !== 'ok' || !b.userId) { setOutside(true); setLoading(false); return; }
       setUserId(b.userId);
       try {
-        const r = await fetch(FN_STORE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'orders', line_user_id: b.userId }) });
+        const r = await fetch(FN_STORE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'orders', line_access_token: lineToken(), line_user_id: b.userId }) });
         const j = await r.json();
         if (alive && j?.ok) { setOrders(j.orders ?? []); setReviews(j.reviews ?? []); }
       } catch { if (alive) setMsg('注文の取得に失敗しました。'); }
@@ -60,7 +61,7 @@ export default function OrdersPage() {
     try {
       const r = await fetch(FN_STORE, {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ action: 'save_review', line_user_id: userId, product_id: writing.pid, rating, body: text.trim() }),
+        body: JSON.stringify({ action: 'save_review', line_access_token: lineToken(), line_user_id: userId, product_id: writing.pid, rating, body: text.trim() }),
       });
       const j = await r.json();
       if (!j?.ok) { setMsg(String(j?.message ?? j?.error ?? '投稿に失敗しました')); return; }

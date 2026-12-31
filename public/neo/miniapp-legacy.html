@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="salonrink-neo.css">
 <link rel="stylesheet" href="salonrink-neo-page.css">
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="/neo/line-auth.js"></script>
 <style>
   /* ============ LIFFクローム(LINEアプリ内ヘッダーの再現・モック) ============ */
   .liff-chrome {
@@ -281,7 +282,7 @@
       '</div><div class="neo-meters">'+bars(disp)+'</div></div>';
   }
   function loadKarte(userId){
-    fetch(MYCARTE,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({line_user_id:userId,line_access_token:(function(){try{return liff.getAccessToken()}catch(e){return null}})()})})
+    fetch(MYCARTE,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({line_user_id:userId})})
       .then(function(r){return r.json();}).then(function(data){
         if(!data||!data.ok) throw new Error('failed');
         var planTxt=(data.plan&&data.plan.is_premium)?'プレミアム会員':'無料会員';

@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { bootLiff, diagSessionId, liff } from '../../_lib/liffLite';
+import { lineToken } from '../../_lib/lineToken';
 
 const FN_DIAG = 'https://fmpmgilgvvfezursmyic.supabase.co/functions/v1/hair-diagnose';
 const FN_DEEP = 'https://fmpmgilgvvfezursmyic.supabase.co/functions/v1/deep-advice';
@@ -116,7 +117,7 @@ export default function DiagnosisFlowPage() {
       const dataUrl = await fileToDataUrl(f);
       const body: Record<string, unknown> = {
         image: dataUrl, kind,
-        line_user_id: userId ?? undefined,
+        line_access_token: lineToken(), line_user_id: userId ?? undefined,
         session_id: diagSessionId(),
         consent_stats: false, consent_photo: false,
       };
@@ -158,7 +159,7 @@ export default function DiagnosisFlowPage() {
     try {
       const r = await fetch(FN_DEEP, {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ diagnosis_id: diagId, line_user_id: userId ?? undefined, session_id: diagSessionId(), question: q }),
+        body: JSON.stringify({ diagnosis_id: diagId, line_access_token: lineToken(), line_user_id: userId ?? undefined, session_id: diagSessionId(), question: q }),
       });
       const j = await r.json();
       if (r.status === 402) { setDeepNote(String(j?.message ?? '2回目以降のAI深掘り相談は1回¥110です。')); return; }

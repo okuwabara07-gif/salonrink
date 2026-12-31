@@ -1,6 +1,7 @@
 'use server';
 
 import { createAdminClient } from '@/lib/supabase/admin';
+import { verifyCustomerIdToken } from '@/lib/miniapp/verify';
 
 /**
  * 効果記録を保存
@@ -9,7 +10,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
  * - customer_plan.photo_bytes 加算（容量チェック・1GB上限）
  */
 export async function saveEffectLog(
-  lineUserId: string,
+  idToken: string | null,
   productId: string,
   concern: string,
   effectRating: number, // 1-5
@@ -20,6 +21,18 @@ export async function saveEffectLog(
   diagnosisId?: string, // 任意：診断経由の場合のみ
   usedFrom?: string // 任意：YYYY-MM-DD 形式
 ): Promise<{ success: boolean; effectId?: string; error?: string }> {
+  const verified = await verifyCustomerIdToken(idToken);
+  if (!verified.ok) return { success: false, error: 'LINEから開き直してください' };
+  const lineUserId = verified.lineUserId;
+  // 保存先の名前に使う値と、写真の種類・大きさを確かめる
+  if (!/^[\w-]{1,64}$/.test(productId)) return { success: false, error: '商品を選び直してください' };
+  if (!Number.isInteger(effectRating) || effectRating < 1 || effectRating > 5) return { success: false, error: '評価を選んでください' };
+  for (const f of [beforePhotoFile, afterPhotoFile]) {
+    if (f && (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type) || f.size > 5 * 1024 * 1024)) {
+      return { success: false, error: '写真はJPEG・PNG・WebPの5MBまでにしてください' };
+    }
+  }
+
   const supabase = createAdminClient();
 
   try {
@@ -174,48 +187,4 @@ function getFileExtension(mimeType: string): string {
     'image/webp': '.webp',
   };
   return map[mimeType] || '.jpg'; // デフォルト .jpg
-}
-
-/**
- * product_effects を line_user_id で取得（カルテ表示用）
- */
-export async function fetchEffectLogs(
-  lineUserId: string
-): Promise<
-  Array<{
-    id: string;
-    productId: string;
-    concern: string;
-    effectRating: number;
-    effectNote: string;
-    beforePhoto: string | null;
-    afterPhoto: string | null;
-    consentPr: boolean;
-    createdAt: string;
-  }>
-> {
-  const supabase = createAdminClient();
-
-  const { data, error } = await supabase
-    .from('product_effects')
-    .select('id, product_id, concern, effect_rating, effect_note, before_photo, after_photo, consent_pr, created_at')
-    .eq('line_user_id', lineUserId)
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    console.error('[effect-log/actions] fetchEffectLogs error:', error);
-    return [];
-  }
-
-  return (data || []).map((row: any) => ({
-    id: row.id,
-    productId: row.product_id,
-    concern: row.concern,
-    effectRating: row.effect_rating,
-    effectNote: row.effect_note,
-    beforePhoto: row.before_photo,
-    afterPhoto: row.after_photo,
-    consentPr: row.consent_pr,
-    createdAt: row.created_at,
-  }));
 }

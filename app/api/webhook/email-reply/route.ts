@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { classifyEmail } from '@/lib/ai/classify-email'
 import { generateReply } from '@/lib/ai/generate-reply'
 import { Resend } from 'resend'
+import { secretMatches } from '@/lib/security/access'
 
 interface ImprovMXPayload {
   headers?: Record<string, any>
@@ -68,6 +69,10 @@ async function notifySlack(eventType: string, data: any) {
 }
 
 export async function POST(request: NextRequest) {
+  // 差出人はいくらでも名乗れるので、転送サービスに登録したURLの合言葉(?key=)が合うときだけ受ける
+  if (!secretMatches(request.nextUrl.searchParams.get('key'), process.env.EMAIL_WEBHOOK_SECRET)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
   try {
     const payload = (await request.json()) as ImprovMXPayload
     console.log('[email-reply] Received webhook:', { from: payload.from?.email, subject: payload.subject })

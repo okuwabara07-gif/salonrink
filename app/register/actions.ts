@@ -39,12 +39,16 @@ export async function registerSalon(input: RegisterInput): Promise<RegisterResul
   // 既存の pending salon があれば再利用（同じメールでの再登録）
   const { data: existing } = await admin
     .from('salons')
-    .select('id, status')
+    .select('id, status, owner_user_id')
     .eq('email', email)
     .maybeSingle()
 
   if (existing?.status === 'active') {
     return { ok: false, message: 'このメールアドレスは既に登録済みです。ログインページからサインインしてください。' }
+  }
+
+  if (existing?.owner_user_id && existing.owner_user_id !== user.id) {
+    return { ok: false, message: 'このメールアドレスは既に登録済みです。' }
   }
 
   const salonsInsertData = {
@@ -129,7 +133,7 @@ export async function registerSalon(input: RegisterInput): Promise<RegisterResul
   return { ok: true, salonId, freePlanActivated: isFreeplan }
 }
 
-export async function trackLeadConversion(
+async function trackLeadConversion(
   admin: ReturnType<typeof createAdminClient>,
   email: string,
   ownerName: string,

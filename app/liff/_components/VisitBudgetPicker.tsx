@@ -7,6 +7,7 @@
 //     initialStayLimit={data?.profile?.stay_limit ?? null} />
 
 import { useState, type CSSProperties } from 'react';
+import { lineToken } from '../_lib/lineToken';
 
 const FN_UPSERT = 'https://fmpmgilgvvfezursmyic.supabase.co/functions/v1/upsert-profile';
 
@@ -34,7 +35,7 @@ export default function VisitBudgetPicker({ lineUserId, initialBudget, initialSt
       const r = await fetch(FN_UPSERT, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ line_user_id: lineUserId, ...patch }),
+        body: JSON.stringify({ line_access_token: lineToken(), line_user_id: lineUserId, ...patch }),
       });
       const j = await r.json();
       if (!j?.ok) throw new Error(String(j?.error ?? 'save_failed'));

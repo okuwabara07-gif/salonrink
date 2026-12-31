@@ -1,6 +1,6 @@
 (function(){
 var U="https://fmpmgilgvvfezursmyic.supabase.co";
-var K=""eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZtcG1naWxndnZmZXp1cnNteWljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY0MjM4MzMsImV4cCI6MjA5MTk5OTgzM30.cOJarUiOQdBpTI8_iISIZSiC9Bh9eaTyz_7To-LQjUw"";
+var K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZtcG1naWxndnZmZXp1cnNteWljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY0MjM4MzMsImV4cCI6MjA5MTk5OTgzM30.cOJarUiOQdBpTI8_iISIZSiC9Bh9eaTyz_7To-LQjUw";
 function aid(){try{var k="sr_anon_id",v=localStorage.getItem(k);if(!v){v="a_"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem(k,v);}return v;}catch(e){return "a_x";}}
 function q(n){var m=new RegExp("[?&]"+n+"=([^&]+)").exec(location.search);return m?decodeURIComponent(m[1]):null;}
 function pg(){var p=location.pathname.replace(/\/+$/,"");var l=p.substring(p.lastIndexOf("/")+1)||"index";return l.replace(/\.html$/,"");}

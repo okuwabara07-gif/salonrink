@@ -8,6 +8,7 @@ import VisitBudgetPicker from '../../_components/VisitBudgetPicker'
 import { useMycarte } from '../../_lib/useMycarte'
 import { photoKindLabel, shortDate } from '../../_lib/format'
 import { SR_FUNCTIONS_BASE } from '../../_lib/mycarteTypes'
+import { lineToken } from '../../_lib/lineToken'
 
 type KarteStep = 1 | 2 | 3 | 4 | 'complete'
 
@@ -89,7 +90,7 @@ export default function KartePage() {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          line_user_id: profile.userId,
+          line_access_token: lineToken(), line_user_id: profile.userId,
           action: 'record_create',
           kind: 'record',
           body: summaryLines.join('\n'),

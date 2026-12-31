@@ -15,6 +15,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
+import { requireAdmin } from '@/lib/security/access'
 import { z } from 'zod'
 import { successResponse, errorResponse } from '@/lib/api/response'
 import type {
@@ -31,17 +32,12 @@ const approveSchema = z.object({
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     // Lazy init: 関数内で遅延生成
-    const { createClient } = await import('@/lib/supabase/server')
     const { createAdminClient } = await import('@/lib/supabase/admin')
 
-    // Step 1: 認証チェック（オーナーのみ）
-    const supabase = await createClient()
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
-
-    if (authError || !user) {
-      console.error('[POST /api/approve] Auth error:', authError?.message)
-      return errorResponse('Unauthorized', 401)
-    }
+    // Step 1: 運営者だけ
+    const access = await requireAdmin()
+    if (!access.ok) return access.response
+    const { user } = access
 
     // Step 2: リクエストボディのパース＆バリデーション
     let body: Record<string, unknown>
