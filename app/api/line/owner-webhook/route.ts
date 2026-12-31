@@ -138,22 +138,8 @@ async function handleOwnerMessage(event: LineEvent & { message: { type: 'text'; 
   const userId = event.source.userId
   const text = event.message.text
 
-  // Step 1: userId を owner_line_links に保存（@901bsvrb 名前空間で統一）
-  try {
-    const supabase = createAdminClient()
-    const { error: updateError } = await supabase
-      .from('owner_line_links')
-      .update({ line_user_id: userId })
-      .eq('status', 'active')
-      .limit(1)
-
-    if (updateError) {
-      console.warn('[Owner OA] Failed to update owner_line_links:', updateError.message)
-    }
-  } catch (err) {
-    console.warn('[Owner OA] Error updating owner_line_links:', err)
-  }
-
+  // ここでオーナーの紐づけを書き換えない。誰でも友だち追加してメッセージを送れるので、
+  // 送った人が通知の宛先・承認者になってしまう。紐づけは、本人確認をした運営がDBで設定する
   if (text.includes('ヘルプ') || text.toLowerCase().includes('help') || text.includes('使い方')) {
     try {
       const flex: FlexMessage = {
