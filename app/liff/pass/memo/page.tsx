@@ -112,7 +112,7 @@ export default function PassMemoPage() {
   if (passFailed) {
     return (
       <PassPage>
-        <PassHeader title="今回のご希望" backHref="/liff/home" />
+        <PassHeader title="今回のご希望" backHref="/liff/karte" />
         <PassNotice text="会員証を読み込めませんでした。時間をおいてもう一度お試しください。" />
       </PassPage>
     )
@@ -199,7 +199,7 @@ export default function PassMemoPage() {
               内容を変更する
             </button>
             <PassNavLink
-              href="/liff/home"
+              href="/liff/karte"
               style={{
                 minHeight: '48px',
                 display: 'flex',
@@ -221,7 +221,7 @@ export default function PassMemoPage() {
 
   return (
     <PassPage>
-      <PassHeader title="今回のご希望" backHref="/liff/home" />
+      <PassHeader title="今回のご希望" backHref="/liff/karte" />
       <div style={{ padding: '22px 18px 32px', display: 'flex', flexDirection: 'column', gap: '20px', flex: 1 }}>
         {reservationAt && (
           <span style={{ fontSize: '15px', color: T.sub }}>{reservationLabel(reservationAt)} のご予約</span>

@@ -125,7 +125,7 @@ export default function PassReservePage() {
     const registered = pass.user_reserve != null
     return (
       <PassPage>
-        <PassHeader title="予約先の登録" backHref="/liff/home" />
+        <PassHeader title="予約先の登録" backHref="/liff/pass" />
         <div style={{ padding: '22px 18px 32px', display: 'flex', flexDirection: 'column', gap: '20px', flex: 1 }}>
           <span style={{ fontSize: '16px', lineHeight: 1.75, color: T.sub }}>
             いつものサロンの予約ページを登録すると、会員証の「予約する」ボタンから開けます。
@@ -187,7 +187,7 @@ export default function PassReservePage() {
               </button>
             )}
             <PassNavLink
-              href="/liff/home"
+              href="/liff/pass"
               style={{
                 minHeight: '48px',
                 display: 'flex',
@@ -207,7 +207,7 @@ export default function PassReservePage() {
 
   return (
     <PassPage>
-      <PassHeader title="予約先の登録" backHref="/liff/home" />
+      <PassHeader title="予約先の登録" backHref="/liff/pass" />
       {body}
     </PassPage>
   )

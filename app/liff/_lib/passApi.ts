@@ -56,6 +56,7 @@ export type PassLinked = {
     next_booking_bonus: number
     expiry_months: number
     include_retail: boolean
+    migration_bonus_points?: number | null
   }
 } & PassReserveFields
 
@@ -99,7 +100,10 @@ async function callPass<T>(body: Record<string, unknown>): Promise<T> {
 }
 
 export function fetchPass(lineUserId: string): Promise<PassGet> {
-  return callPass<PassGet>({ action: 'get', line_user_id: lineUserId })
+  return callPass<PassGet>({ action: 'get', line_user_id: lineUserId }).then((d) => {
+    markPassLinked(d.linked)
+    return d
+  })
 }
 
 export function linkPass(
@@ -163,4 +167,24 @@ export function expiryLabel(expiresOn: string, now = new Date()): string {
 /** 特典名の短縮表記（進捗バー下のラベル用） */
 export function shortRewardName(name: string): string {
   return name.replace(/トリートメント$/, '')
+}
+
+const LINKED_KEY = 'sr_pass_linked'
+
+function markPassLinked(linked: boolean) {
+  try {
+    if (linked) localStorage.setItem(LINKED_KEY, '1')
+    else localStorage.removeItem(LINKED_KEY)
+  } catch {
+    // 保存できない端末ではタブが出ないだけ
+  }
+}
+
+/** この端末で会員証を使っているか。タブの出し分けだけに使う */
+export function isPassLinkedHere(): boolean {
+  try {
+    return localStorage.getItem(LINKED_KEY) === '1'
+  } catch {
+    return false
+  }
 }
