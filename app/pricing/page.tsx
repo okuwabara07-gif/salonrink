@@ -31,13 +31,9 @@ export default function PricingPage() {
       note: '準備中（受付開始前）',
       features: [
         'PASSの全機能',
-        '前日のリマインド',
-        '次回予約の案内',
-        '来店周期のお知らせ',
         '写真診断の高度解析',
         '提案文の自動生成',
         'サロンボードのCSV取り込み',
-        '※配信実費はサロンのLINE公式',
         '※お客様の深掘り相談は1回110円',
       ],
     },
@@ -67,7 +63,7 @@ export default function PricingPage() {
   const faqs = [
     {
       question: '「まるごと」はいつから使えますか?',
-      answer: '現在準備中です。受付を始めるまで料金はかかりません。PASS（0円）は今すぐご利用いただけます。',
+      answer: '現在準備中です。内容は、PASSをお使いのサロン様の声をもとに決めます。受付を始めるまで料金はかかりません。PASS（0円）は今すぐご利用いただけます。',
     },
     {
       question: 'データの移行はできますか?',
@@ -119,7 +115,7 @@ export default function PricingPage() {
               marginBottom: 0,
             }}
           >
-            会員証もカルテも0円。通知もAIも、全部入りで月980円
+            会員証もカルテも0円。AIを使うなら月980円（準備中）
           </p>
         </div>
       </section>

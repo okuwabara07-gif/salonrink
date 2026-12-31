@@ -37,7 +37,7 @@ export const PLANS = {
     dbValue: 'medium',
     price: 980,
     currency: '¥',
-    description: '通知もAIも全部入り',
+    description: 'AIの提案文とCSV取り込み',
     // 月980円で赤字にならない上限（1回の目安は約1円）
     aiQuota: 300,
   },

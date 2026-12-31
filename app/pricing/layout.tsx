@@ -2,7 +2,7 @@ import { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: '料金プラン | SalonRink',
-  description: 'SalonRink の料金プラン。LINE会員証とカルテのPASSは0円。通知もAIも全部入りの「まるごと」は月980円（準備中）。初期費用0円・税込。',
+  description: 'SalonRink の料金プラン。LINE会員証とカルテのPASSは0円。AIとCSV取り込みの「まるごと」は月980円（準備中）。初期費用0円・税込。',
   alternates: { canonical: 'https://salonrink.com/pricing' },
   openGraph: {
     title: '料金プラン | SalonRink',

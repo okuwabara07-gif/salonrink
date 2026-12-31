@@ -372,7 +372,6 @@ export default function KireiturumiPage() {
             <div style={styles.planPrice}>月980円</div>
             <div style={styles.featureList}>
               ✅ PASSの全機能<br />
-              ✅ 前日・来店周期のお知らせ<br />
               ✅ AIの診断と提案文<br />
               ✅ CSV取り込み
             </div>

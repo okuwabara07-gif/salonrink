@@ -225,7 +225,7 @@ export default function SettingsForm({ salonId, salonName }: { salonId: string; 
       <main style={{ minWidth: 0, padding: '30px', display: 'flex', flexDirection: 'column', gap: '22px' }}>
         <h1 style={{ margin: 0, fontSize: '36px', fontWeight: 900, lineHeight: 1.2 }}>PASS設定</h1>
         <span style={{ fontSize: '13px', color: C.weak }}>
-          自動化・通知・AI の追加は準備中。ご希望は
+          AIなどの有料プランは準備中。欲しい機能は
           <a href="/contact" target="_blank" rel="noopener noreferrer" style={{ color: C.primary }}>お問い合わせ</a>
           から
         </span>

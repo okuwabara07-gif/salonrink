@@ -121,7 +121,7 @@ function RegisterFormContent() {
                 <a href="https://lin.ee/UDNlEOAA" target="_blank" rel="noopener noreferrer" style={{display:'block',padding:'12px 20px',borderRadius:6,background:'#00B900',color:'#fff',textDecoration:'none',fontSize:13,fontFamily:'sans-serif',textAlign:'center',fontWeight:500}}>LINE公式アカウントと連携する →</a>
                 <a href="/dashboard" style={{display:'block',padding:'12px 20px',borderRadius:6,background:'#1A1018',color:'#FAF6EE',textDecoration:'none',fontSize:13,fontFamily:'sans-serif',textAlign:'center',fontWeight:500}}>ダッシュボードへ →</a>
               </div>
-              <p style={{fontSize:12,color:'#888',lineHeight:1.8,marginBottom:8}}>自動化・通知・AIは、ダッシュボードのプラン画面から追加できます。</p>
+              <p style={{fontSize:12,color:'#888',lineHeight:1.8,marginBottom:8}}>AIなどの有料プランは準備中です。欲しい機能があれば、LINEでお聞かせください。</p>
             </>
           ) : (
             <p style={{fontSize:13,color:'#888',marginBottom:32,lineHeight:1.8}}>
@@ -266,7 +266,7 @@ function RegisterFormContent() {
           </div>
         )}
       </div>
-      <p style={{textAlign:'center',fontSize:12,color:'#888',marginTop:24}}>自動化・通知・AIは、使いたくなったときに追加できます。</p>
+      <p style={{textAlign:'center',fontSize:12,color:'#888',marginTop:24}}>AIなどの有料プランは準備中です。PASSは0円で使えます。</p>
       <p style={{textAlign:'center',fontSize:12,color:'#AAA',marginTop:32}}>
         <a href="/tokusho" style={{color:'#AAA'}}>特定商取引法</a>　|
         <a href="/privacy" style={{color:'#AAA'}}>プライバシーポリシー</a>
