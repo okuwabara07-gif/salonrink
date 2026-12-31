@@ -25,35 +25,20 @@ export default function PricingPage() {
       isBase: true,
     },
     {
-      name: '自動化',
-      price: '1,500円',
+      name: 'まるごと',
+      price: '980円',
       unit: '/ 月',
+      note: '準備中（受付開始前）',
       features: [
-        'SALON BOARD連携',
-        '会計から自動でポイント付与',
-        '当日一覧に金額',
-        '薬剤メモの引き継ぎ',
-      ],
-    },
-    {
-      name: '通知',
-      price: '800円',
-      unit: '/ 月',
-      features: [
+        'PASSの全機能',
         '前日のリマインド',
         '次回予約の案内',
         '来店周期のお知らせ',
-        '※配信実費はサロンのLINE公式',
-      ],
-    },
-    {
-      name: 'AI',
-      price: '800円',
-      unit: '/ 月',
-      features: [
         '写真診断の高度解析',
         '提案文の自動生成',
-        '※客向けの深掘りは1回¥110',
+        'サロンボードのCSV取り込み',
+        '※配信実費はサロンのLINE公式',
+        '※お客様の深掘り相談は1回110円',
       ],
     },
     {
@@ -68,7 +53,22 @@ export default function PricingPage() {
     },
   ]
 
+  // 他社の料金：各社公式サイトの税別表示を税込に換算（2026-12-31 調査）
+  const comparison: { label: string; us: string; a1: string; a2: string; total?: boolean }[] = [
+    { label: '基本料', us: '0円', a1: '2,178円', a2: '8,778円' },
+    { label: 'LINE会員証', us: '0円', a1: '+4,400円', a2: '+4,400円' },
+    { label: 'カルテ・髪の記録', us: '0円', a1: '+1,100円', a2: '+2,200円' },
+    { label: '月額の合計', us: '0円', a1: '7,678円', a2: '15,378円', total: true },
+    { label: '初期費用', us: '0円', a1: '10,780円※', a2: '10,780円※' },
+    { label: 'LINE内での予約完了', us: 'なし（予約サイトへご案内）', a1: 'あり', a2: 'あり' },
+    { label: '予約サイトとの連携', us: 'CSV取り込み', a1: '自動（+1,100円）', a2: '自動（+2,200円）' },
+  ]
+
   const faqs = [
+    {
+      question: '「まるごと」はいつから使えますか?',
+      answer: '現在準備中です。受付を始めるまで料金はかかりません。PASS（0円）は今すぐご利用いただけます。',
+    },
     {
       question: 'データの移行はできますか?',
       answer:
@@ -119,7 +119,7 @@ export default function PricingPage() {
               marginBottom: 0,
             }}
           >
-            会員証とポイントは0円。自動化・通知・AIは、必要なものだけ追加できます
+            会員証もカルテも0円。通知もAIも、全部入りで月980円
           </p>
         </div>
       </section>
@@ -187,6 +187,22 @@ export default function PricingPage() {
                   )}
                 </div>
 
+                {'note' in plan && plan.note && (
+                  <p
+                    style={{
+                      display: 'inline-block',
+                      background: 'var(--bg-main)',
+                      color: 'var(--text-secondary)',
+                      fontSize: '0.8rem',
+                      borderRadius: 999,
+                      padding: '4px 12px',
+                      margin: '0 0 12px 0',
+                    }}
+                  >
+                    {plan.note}
+                  </p>
+                )}
+
                 <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                   {plan.features.map((feature, i) => (
                     <li
@@ -243,6 +259,84 @@ export default function PricingPage() {
             >
               無料で始める
             </Link>
+          </div>
+
+          {/* 他社との比較 */}
+          <div style={{ maxWidth: 880, margin: '0 auto clamp(80px, 12vw, 120px)' }}>
+            <h2
+              style={{
+                fontFamily: 'var(--font-noto-serif-jp)',
+                fontSize: 'clamp(1.6rem, 4vw, 2.25rem)',
+                fontWeight: 400,
+                color: 'var(--text-primary)',
+                textAlign: 'center',
+                margin: '0 0 clamp(20px, 3vw, 32px)',
+              }}
+            >
+              会員証とカルテを
+              <wbr />
+              同じ条件で比べると
+            </h2>
+            <div style={{ overflowX: 'auto' }}>
+              <table
+                style={{
+                  width: '100%',
+                  borderCollapse: 'collapse',
+                  background: '#fff',
+                  fontFamily: 'var(--font-noto-sans-jp)',
+                  fontSize: 'clamp(0.75rem, 1.6vw, 0.95rem)',
+                  color: 'var(--text-primary)',
+                  lineHeight: 1.5,
+                }}
+              >
+                <thead>
+                  <tr>
+                    {['', 'SalonRink', 'A社（1人）', 'A社（2人以上）'].map((h, i) => (
+                      <th
+                        key={i}
+                        scope="col"
+                        style={{
+                          padding: '12px 8px',
+                          textAlign: i === 0 ? 'left' : 'center',
+                          fontWeight: 600,
+                          background: i === 1 ? 'var(--accent-gold)' : 'var(--bg-card)',
+                          color: i === 1 ? '#fff' : 'var(--text-primary)',
+                        }}
+                      >
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {comparison.map((r) => (
+                    <tr key={r.label} style={{ borderTop: '1px solid var(--sr-border)' }}>
+                      <th scope="row" style={{ padding: '12px 8px', textAlign: 'left', fontWeight: r.total ? 700 : 500 }}>
+                        {r.label}
+                      </th>
+                      {[r.us, r.a1, r.a2].map((v, i) => (
+                        <td
+                          key={i}
+                          style={{
+                            padding: '12px 8px',
+                            textAlign: 'center',
+                            fontWeight: r.total ? 700 : 400,
+                            fontSize: r.total ? '1.15em' : undefined,
+                          }}
+                        >
+                          {v}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.8, margin: '12px 0 0' }}>
+              ※ 2026年12月31日時点。A社はLINE予約システムの提供会社で、公式サイトの税別価格を税込に換算しています。機能の内容や範囲は同一ではありません。
+              <br />
+              ※ A社の初期費用は、キャンペーンで割引や無料になる場合があります。
+            </p>
           </div>
 
           {/* FAQセクション */}

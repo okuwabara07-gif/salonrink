@@ -368,13 +368,13 @@ export default function KireiturumiPage() {
             </div>
           </div>
           <div style={styles.pricingCard(false)}>
-            <div style={styles.planName}>自動化・通知・AI</div>
-            <div style={styles.planPrice}>月800円〜</div>
+            <div style={styles.planName}>まるごと（準備中）</div>
+            <div style={styles.planPrice}>月980円</div>
             <div style={styles.featureList}>
-              自動化 月1,500円<br />
-              通知 月800円<br />
-              AI 月800円<br />
-              必要なものだけ追加
+              ✅ PASSの全機能<br />
+              ✅ 前日・来店周期のお知らせ<br />
+              ✅ AIの診断と提案文<br />
+              ✅ CSV取り込み
             </div>
           </div>
         </div>
