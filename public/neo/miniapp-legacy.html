@@ -281,7 +281,7 @@
       '</div><div class="neo-meters">'+bars(disp)+'</div></div>';
   }
   function loadKarte(userId){
-    fetch(MYCARTE,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({line_user_id:userId})})
+    fetch(MYCARTE,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({line_user_id:userId,line_access_token:(function(){try{return liff.getAccessToken()}catch(e){return null}})()})})
       .then(function(r){return r.json();}).then(function(data){
         if(!data||!data.ok) throw new Error('failed');
         var planTxt=(data.plan&&data.plan.is_premium)?'プレミアム会員':'無料会員';

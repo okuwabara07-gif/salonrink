@@ -8,6 +8,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { bootLiff } from '../_lib/liffLite';
+import { lineToken } from '../_lib/lineToken';
 
 const FN_GATE = 'https://fmpmgilgvvfezursmyic.supabase.co/functions/v1/fortune-gate';
 const FN_MYCARTE = 'https://fmpmgilgvvfezursmyic.supabase.co/functions/v1/get-mycarte';
@@ -127,7 +128,7 @@ export default function FortunePage() {
       try {
         const [g, mc] = await Promise.all([
           fetch(FN_GATE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ line_user_id: b.userId, action: 'status' }) }).then((r) => r.json()),
-          fetch(FN_MYCARTE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ line_user_id: b.userId }) }).then((r) => r.json()).catch(() => null),
+          fetch(FN_MYCARTE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ line_user_id: b.userId, line_access_token: lineToken() }) }).then((r) => r.json()).catch(() => null),
         ]);
         if (!alive) return;
         if (g?.ok) {

@@ -1,5 +1,5 @@
 // pass-liff のレスポンス契約。docs/pass/pass-liff-api.md と 1:1 で対応させること。
-import liff from '@line/liff'
+import { lineToken } from './lineToken'
 import { SR_FUNCTIONS_BASE } from './mycarteTypes'
 
 export const PASS_SALON_CODE = 'kirei-tsurumi'
@@ -75,15 +75,6 @@ export type PassMemoResult = {
 }
 
 export type PassSetReserveResult = { ok: true } | { ok: false; reason: 'invalid_url' }
-
-/** 本人確認に使うLINEのアクセストークン。サーバー側でLINEに照会する */
-function lineToken(): string | null {
-  try {
-    return liff.getAccessToken()
-  } catch {
-    return null
-  }
-}
 
 async function callPass<T>(body: Record<string, unknown>): Promise<T> {
   const res = await fetch(`${SR_FUNCTIONS_BASE}/pass-liff`, {

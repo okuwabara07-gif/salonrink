@@ -1,5 +1,6 @@
 // get-mycarte v39 のレスポンス契約。Edge Function の実装と 1:1 で対応させること。
 // 追加キーを増やすときは必ず Edge Function 側を先に確認する。
+import { lineToken } from './lineToken'
 
 export const SR_FUNCTIONS_BASE = 'https://fmpmgilgvvfezursmyic.supabase.co/functions/v1'
 
@@ -145,7 +146,7 @@ export async function fetchMycarte(lineUserId: string): Promise<Mycarte> {
   const res = await fetch(`${SR_FUNCTIONS_BASE}/get-mycarte`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ line_user_id: lineUserId }),
+    body: JSON.stringify({ line_user_id: lineUserId, line_access_token: lineToken() }),
   })
   const data: unknown = await res.json().catch(() => null)
   if (!res.ok || !data || typeof data !== 'object' || !('ok' in data)) {

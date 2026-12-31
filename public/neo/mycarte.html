@@ -113,7 +113,7 @@ function mkRenderPhotos(data){
 }
 function mkReload(){
   if(!window.__mkLineUserId){ return; }
-  fetch(GET_MYCARTE,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({line_user_id:window.__mkLineUserId})})
+  fetch(GET_MYCARTE,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({line_user_id:window.__mkLineUserId,line_access_token:(function(){try{return liff.getAccessToken()}catch(e){return null}})()})})
     .then(function(r){return r.json();}).then(function(data){ if(data&&data.ok){ mkHydrateHome(data); } });
 }
 function mkInit(){
@@ -122,7 +122,7 @@ function mkInit(){
     if(!liff.isLoggedIn()){ return; }
     return liff.getProfile().then(function(pr){
       window.__mkLineUserId = pr.userId;
-      return fetch(GET_MYCARTE,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({line_user_id:pr.userId})})
+      return fetch(GET_MYCARTE,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({line_user_id:pr.userId,line_access_token:(function(){try{return liff.getAccessToken()}catch(e){return null}})()})})
         .then(function(r){return r.json();}).then(function(data){ if(data&&data.ok){ mkHydrateHome(data); } });
     });
   }).catch(function(e){ console.warn('LIFF skip',e); });

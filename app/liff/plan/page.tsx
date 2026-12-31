@@ -7,6 +7,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { bootLiff, liff } from '../_lib/liffLite';
+import { lineToken } from '../_lib/lineToken';
 
 const FN_CHECKOUT = 'https://fmpmgilgvvfezursmyic.supabase.co/functions/v1/create-checkout';
 const FN_MYCARTE = 'https://fmpmgilgvvfezursmyic.supabase.co/functions/v1/get-mycarte';
@@ -37,7 +38,7 @@ export default function PlanPage() {
       if (b.status !== 'ok' || !b.userId) { setOutside(true); return; }
       setUserId(b.userId);
       try {
-        const r = await fetch(FN_MYCARTE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ line_user_id: b.userId }) });
+        const r = await fetch(FN_MYCARTE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ line_user_id: b.userId, line_access_token: lineToken() }) });
         const j = await r.json();
         if (alive && j?.ok) setIsPremium(!!j?.plan?.is_premium);
       } catch { /* 表示は続行 */ }
