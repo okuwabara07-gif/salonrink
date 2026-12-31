@@ -12,11 +12,15 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
+import { allowRequest } from '@/lib/security/rate-limit'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { diagnose, isComplete } from '@/lib/tools/hair-check'
 import { getKireiTsurumiSalonId } from '@/lib/miniapp/verify'
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  if (!allowRequest(request, 'quiz', 20, 60000)) {
+    return NextResponse.json({ error: 'しばらく待ってから、もう一度お試しください' }, { status: 429 })
+  }
   try {
     const body = await request.json().catch(() => ({}))
     const answers = body.answers

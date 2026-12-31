@@ -103,7 +103,7 @@ export default function ScanPage() {
       setDiagResult(result);
 
       // 診断結果を保存（end_users upsert / diagnosis_results insert / consent含む）
-      const saveRes = await saveDiagnosisResult(lineUserId, displayName, result, {
+      const saveRes = await saveDiagnosisResult(liff.getIDToken(), displayName, result, {
         consentStats,
         consentPhoto,
         consentPr,
@@ -135,7 +135,7 @@ export default function ScanPage() {
 
     setIsSavingToKarte(true);
     try {
-      const res = await saveToKarte(lineUserId, diagId);
+      const res = await saveToKarte(liff.getIDToken(), diagId);
       if (!res.success) {
         throw new Error(res.error || 'カルテ保存に失敗しました');
       }

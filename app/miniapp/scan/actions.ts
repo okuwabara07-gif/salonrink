@@ -1,6 +1,7 @@
 'use server';
 
 import { createAdminClient } from '@/lib/supabase/admin';
+import { verifyCustomerIdToken } from '@/lib/miniapp/verify';
 
 export type Product = {
   id: string;
@@ -76,7 +77,7 @@ export async function fetchRecommendedProducts(
  * service role で実行（anon直書き禁止）
  */
 export async function saveDiagnosisResult(
-  lineUserId: string,
+  idToken: string | null,
   displayName: string,
   diagnosisData: {
     primaryConcern: string;
@@ -91,6 +92,9 @@ export async function saveDiagnosisResult(
     consentPr: boolean;
   }
 ): Promise<{ success: boolean; diagnosisId?: string; error?: string }> {
+  const verified = await verifyCustomerIdToken(idToken);
+  if (!verified.ok) return { success: false, error: 'LINEから開き直してください' };
+  const lineUserId = verified.lineUserId;
   const supabase = createAdminClient();
 
   try {
@@ -152,9 +156,12 @@ export async function saveDiagnosisResult(
  * 「カルテに保存」ボタン押下時：diagnosis_results.saved_at 更新 + customer_plan.karte_count++
  */
 export async function saveToKarte(
-  lineUserId: string,
+  idToken: string | null,
   diagnosisId: string
 ): Promise<{ success: boolean; error?: string }> {
+  const verified = await verifyCustomerIdToken(idToken);
+  if (!verified.ok) return { success: false, error: 'LINEから開き直してください' };
+  const lineUserId = verified.lineUserId;
   const supabase = createAdminClient();
 
   try {
@@ -162,7 +169,8 @@ export async function saveToKarte(
     const { error: updateDiagError } = await supabase
       .from('diagnosis_results')
       .update({ saved_at: new Date().toISOString() })
-      .eq('id', diagnosisId);
+      .eq('id', diagnosisId)
+      .eq('line_user_id', lineUserId);
 
     if (updateDiagError) {
       console.error('[scan/actions] diagnosis_results update error:', updateDiagError);

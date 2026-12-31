@@ -80,7 +80,7 @@ function EffectLogPageContent() {
 
     try {
       const result = await saveEffectLog(
-        lineUserId,
+        liff.getIDToken(),
         productId,
         concern,
         effectRating,

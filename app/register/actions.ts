@@ -25,7 +25,11 @@ export type RegisterResult =
   | { ok: false; message: string }
 
 export async function registerSalon(input: RegisterInput): Promise<RegisterResult> {
-  const email = input.email.trim().toLowerCase()
+  // メールとオーナーIDは、送られてきた値ではなくログイン中の本人のものを使う
+  const session = await createClient()
+  const { data: { user } } = await session.auth.getUser()
+  if (!user?.email) return { ok: false, message: 'メールの確認が終わっていません。届いたメールのリンクから開き直してください。' }
+  const email = user.email.trim().toLowerCase()
   if (!email || !input.salonName.trim() || !input.ownerName.trim()) {
     return { ok: false, message: '必須項目が未入力です' }
   }
@@ -36,12 +40,16 @@ export async function registerSalon(input: RegisterInput): Promise<RegisterResul
   // 既存の pending salon があれば再利用（同じメールでの再登録）
   const { data: existing } = await admin
     .from('salons')
-    .select('id, status')
+    .select('id, status, owner_user_id')
     .eq('email', email)
     .maybeSingle()
 
   if (existing?.status === 'active') {
     return { ok: false, message: 'このメールアドレスは既に登録済みです。ログインページからサインインしてください。' }
+  }
+
+  if (existing?.owner_user_id && existing.owner_user_id !== user.id) {
+    return { ok: false, message: 'このメールアドレスは既に登録済みです。' }
   }
 
   const salonsInsertData = {
@@ -54,7 +62,7 @@ export async function registerSalon(input: RegisterInput): Promise<RegisterResul
     plan: input.plan,
     status: isFreeplan ? 'active' : 'pending',
     trial_ends_at: isFreeplan ? null : undefined,
-    owner_user_id: input.ownerUserId || null,
+    owner_user_id: user.id,
   }
 
   let salonId: string
@@ -126,7 +134,7 @@ export async function registerSalon(input: RegisterInput): Promise<RegisterResul
   return { ok: true, salonId, freePlanActivated: isFreeplan }
 }
 
-export async function trackLeadConversion(
+async function trackLeadConversion(
   admin: ReturnType<typeof createAdminClient>,
   email: string,
   ownerName: string,

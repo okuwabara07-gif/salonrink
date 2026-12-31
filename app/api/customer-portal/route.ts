@@ -1,6 +1,7 @@
 import { getStripe } from '@/lib/stripe'
 import { createClient } from '@supabase/supabase-js'
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
+import { requireUser } from '@/lib/security/access'
 
 function getSupabaseClient() {
   return createClient(
@@ -9,13 +10,12 @@ function getSupabaseClient() {
   )
 }
 
-export async function POST(req: NextRequest) {
+export async function POST() {
   try {
-    const { userId } = await req.json()
 
-    if (!userId) {
-      return NextResponse.json({ error: 'userId required' }, { status: 400 })
-    }
+    // 送られてきたIDではなく、ログイン中の本人の契約だけを開く
+    const access = await requireUser()
+    if (!access.ok) return access.response
 
     const supabase = getSupabaseClient()
 
@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     const { data: user, error } = await supabase
       .from('subscriptions')
       .select('stripe_customer_id')
-      .eq('user_id', userId)
+      .eq('user_id', access.user.id)
       .single()
 
     if (error || !user?.stripe_customer_id) {

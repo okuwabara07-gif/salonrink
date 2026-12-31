@@ -10,6 +10,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
+import { allowRequest, escapeHtml } from '@/lib/security/rate-limit'
 import { z } from 'zod'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { Resend } from 'resend'
@@ -33,7 +34,7 @@ const leadRequestSchema = z.object({
   salon_name: z.string().max(100).optional(),
   salon_size: z.enum(['1人', '2-3人', '4人以上', 'シェアサロン']).optional(),
   cta_type: z.enum(['document_request', 'consultation_booking', 'free_trial', 'line_contact', 'ai_experience']),
-  source: z.string(),
+  source: z.string().max(200),
   ai_experience_result: z.object({}).passthrough().optional(),
 })
 
@@ -148,7 +149,7 @@ function buildNotificationEmailHtml(
     <div class="field"><span class="label">ソース:</span> ${source}</div>
     <div class="field"><span class="label">受信日時:</span> ${new Date().toISOString()}</div>
 
-    ${aiResult ? `<div class="field"><span class="label">AI体験サマリー:</span><br><pre>${aiResult.customer_summary || 'N/A'}</pre></div>` : ''}
+    ${aiResult ? `<div class="field"><span class="label">AI体験サマリー:</span><br><pre>${escapeHtml(String(aiResult.customer_summary || 'N/A').slice(0, 2000))}</pre></div>` : ''}
   </div>
 </body>
 </html>
@@ -156,6 +157,9 @@ function buildNotificationEmailHtml(
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  if (!allowRequest(request, 'lead', 3, 600000)) {
+    return NextResponse.json({ error: 'しばらく待ってから、もう一度お試しください' }, { status: 429 })
+  }
   try {
     // Step 1: body パース
     let body: any
@@ -225,7 +229,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       from: 'noreply@salonrink.com',
       to: data.email,
       subject: '【SalonRink】AI体験ありがとうございました(資料を添付しました)',
-      html: buildUserEmailHtml(data.contact_name),
+      html: buildUserEmailHtml(escapeHtml(data.contact_name)),
       ...(pdfBase64 && {
         attachments: [
           {
@@ -243,13 +247,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           to: notificationEmail,
           subject: `【SalonRink 新規リード(${data.cta_type})】${data.contact_name}様`,
           html: buildNotificationEmailHtml(
-            data.contact_name,
-            data.email,
-            data.phone,
-            data.salon_name,
-            data.salon_size,
-            data.cta_type,
-            data.source,
+            escapeHtml(data.contact_name),
+            escapeHtml(data.email),
+            data.phone && escapeHtml(data.phone),
+            data.salon_name && escapeHtml(data.salon_name),
+            data.salon_size && escapeHtml(data.salon_size),
+            escapeHtml(data.cta_type),
+            escapeHtml(data.source),
             data.ai_experience_result
           ),
         })

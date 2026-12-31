@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { allowRequest } from '@/lib/security/rate-limit';
 
 export const runtime = "nodejs";
 
@@ -30,10 +31,20 @@ function sanitizeText(text: string): string {
 }
 
 export async function POST(req: NextRequest) {
+  if (!allowRequest(req, 'diagnose', 5, 60000)) {
+    return NextResponse.json({ error: 'しばらく待ってから、もう一度お試しください' }, { status: 429 })
+  }
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return NextResponse.json({ error: "no key" }, { status: 500 });
 
-  const a = await req.json();
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== 'object') return NextResponse.json({ error: 'invalid request' }, { status: 400 });
+  // 長い文章を流し込まれないよう、使う項目と長さを限る
+  const a = {
+    concerns: Array.isArray(body.concerns) ? body.concerns.slice(0, 10).map((c: unknown) => String(c).slice(0, 40)) : [],
+    hairType: String(body.hairType ?? '').slice(0, 60),
+    desired: String(body.desired ?? '').slice(0, 100),
+  };
 
   // ヘアマイカルテ診断プロンプト（薬機法配慮）
   // 日本語悩みタグに合わせた診断出力
